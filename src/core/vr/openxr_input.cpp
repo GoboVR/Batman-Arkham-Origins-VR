@@ -64,6 +64,9 @@ struct PadMap {
     bool flick;
     bool flickAmmoModPref; // honour `vrinput ammomod`; else thumbrest-only
     uint16_t flickUp, flickDown, flickLeft, flickRight;
+    // Left X+Y together = the menu button (Steam Link workaround). Off where
+    // X+Y is a real game move.
+    bool xyMenuChord;
 };
 
 // BioShock 1 and 2. Session 19's headset-revised audit, verbatim: the game's
@@ -83,6 +86,7 @@ constexpr PadMap kPadMapBioshock1 = {
     XINPUT_GAMEPAD_LEFT_THUMB, 0, // RS-click eaten: it IS the ammo modifier
     true, true,
     XINPUT_GAMEPAD_DPAD_UP, XINPUT_GAMEPAD_DPAD_DOWN, XINPUT_GAMEPAD_DPAD_LEFT, 0,
+    true,
 };
 
 // BioShock Infinite (UE3). From the audited retail XboxTypeS_* binding set
@@ -110,12 +114,38 @@ constexpr PadMap kPadMapInfinite = {
     true, false,                  // thumbrest-only modifier
     XINPUT_GAMEPAD_DPAD_UP, XINPUT_GAMEPAD_DPAD_DOWN, XINPUT_GAMEPAD_DPAD_LEFT,
     XINPUT_GAMEPAD_DPAD_RIGHT,
+    true,
+};
+
+// Batman: Arkham Origins (2026-11 Quest/VDXR fix). The game's BmInput.ini:
+// A = Run/CapeGlide/Evade, B = StunSlam (cape stun)/SkipCutscene,
+// X = QuickStrike, Y = Counter/Grab, LB = ForensicMode, RB = Grapple,
+// LS = CentreCamera, RS = ToggleCameraZoom, dpad = gadget slots. Under the
+// BioShock map Touch Y sent B (cape stun) and Touch B sent Y (counter), and
+// left X+Y paused the game - but X+Y is Arkham's special-combo takedown. Faces
+// go straight through like an Xbox pad; RS-click stays eaten (the game's close
+// zoom camera hides Batman in VR) and is the gadget modifier, flicking the
+// right stick to any of the four dpad directions.
+constexpr PadMap kPadMapOrigins = {
+    "origins",
+    XINPUT_GAMEPAD_A,             // Touch A -> run / glide / evade (double tap)
+    XINPUT_GAMEPAD_B,             // Touch B -> cape stun / skip cutscene
+    XINPUT_GAMEPAD_X,             // Touch X -> strike
+    XINPUT_GAMEPAD_Y,             // Touch Y -> counter
+    XINPUT_GAMEPAD_LEFT_SHOULDER, XINPUT_GAMEPAD_RIGHT_SHOULDER,
+    XINPUT_GAMEPAD_LEFT_THUMB, 0, // RS-click eaten: gadget modifier
+    true, true,
+    XINPUT_GAMEPAD_DPAD_UP, XINPUT_GAMEPAD_DPAD_DOWN, XINPUT_GAMEPAD_DPAD_LEFT,
+    XINPUT_GAMEPAD_DPAD_RIGHT,
+    false,                        // X+Y is the special-combo takedown, not pause
 };
 
 const PadMap& active_pad_map() {
-    return bvr::input::pad_profile() == bvr::input::PadProfile::Infinite
-               ? kPadMapInfinite
-               : kPadMapBioshock1;
+    switch (bvr::input::pad_profile()) {
+    case bvr::input::PadProfile::Infinite: return kPadMapInfinite;
+    case bvr::input::PadProfile::Origins: return kPadMapOrigins;
+    default: return kPadMapBioshock1;
+    }
 }
 
 XrActionSet g_actionSet = XR_NULL_HANDLE;
@@ -141,6 +171,7 @@ XrAction g_menu = XR_NULL_HANDLE;
 XrAction g_thumbrestL = XR_NULL_HANDLE;
 XrAction g_thumbrestR = XR_NULL_HANDLE;
 bool g_thumbrestSeen[2] = {false, false};
+std::atomic<float> g_curlGrip[2] = {0.0f, 0.0f}, g_curlTrig[2] = {0.0f, 0.0f}; // ARMS: latest squeeze / trigger per hand
 
 // s50 (Infinite): the FLOURISH CHORD - left thumbrest touched + A pressed.
 // Armed by the adapter only (default off - BS1/BS2 composers byte-identical).
@@ -633,6 +664,9 @@ void input_sync(XrSession session, XrTime predictedDisplayTime) {
 
     float gl = read_float(session, g_gripL);
     float gr = read_float(session, g_gripR);
+    // ARMS (Origins): how far each hand is closed, for Batman's finger curl (grip = middle/ring/little, trigger = index)
+    g_curlGrip[0].store(gl, std::memory_order_relaxed); g_curlGrip[1].store(gr, std::memory_order_relaxed);
+    g_curlTrig[0].store(lt, std::memory_order_relaxed); g_curlTrig[1].store(rt, std::memory_order_relaxed);
     g_gripLatchedL = g_gripLatchedL ? (gl >= kGripRelease) : (gl >= kGripPress);
     g_gripLatchedR = g_gripLatchedR ? (gr >= kGripRelease) : (gr >= kGripPress);
 
@@ -660,7 +694,7 @@ void input_sync(XrSession session, XrTime predictedDisplayTime) {
     // documented leak.
     const bool btnXDown = read_bool(session, g_btnX);
     const bool btnYDown = read_bool(session, g_btnY);
-    const bool menuChord = btnXDown && btnYDown;
+    const bool menuChord = map.xyMenuChord && btnXDown && btnYDown;
     static bool s_menuChordLatch = false;
     if (menuChord) {
         if (!s_menuChordLatch) {
@@ -691,6 +725,9 @@ void input_sync(XrSession session, XrTime predictedDisplayTime) {
     const bool clickL = read_bool(session, g_stickClickL);
     const bool clickRraw = read_bool(session, g_stickClickR);
     const bool chordHeld = clickL && clickRraw;
+    // The VR-menu hold and the first-person double tap read these (the
+    // composed pad below hides the chord from everyone, the mod included).
+    bvr::input::publish_raw_stick_clicks(clickL, clickRraw);
     static bool s_chordArmed = true;
     if (chordHeld && s_chordArmed) {
         s_chordArmed = false;
@@ -828,6 +865,12 @@ void input_sync(XrSession session, XrTime predictedDisplayTime) {
 
     g_lastActive.store(true, std::memory_order_relaxed);
     bvr::input::publish_xr_state(pad, true);
+}
+
+void input_get_curl(int hand, float* grip, float* trigger) {
+    const int h = hand ? 1 : 0;
+    if (grip) *grip = g_curlGrip[h].load(std::memory_order_relaxed);
+    if (trigger) *trigger = g_curlTrig[h].load(std::memory_order_relaxed);
 }
 
 bool input_get_hand_pose(int hand, bool aimPose, float* pos3, float* quat4) {

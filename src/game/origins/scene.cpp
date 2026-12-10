@@ -37,6 +37,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include "core/gfx/texture_swap.h"
+#include "arms.h"
+#include "core/vr/openxr_input.h"
 
 namespace bvr::bo::scene {
 namespace {
@@ -205,6 +208,7 @@ void status() {
             pauseDirtRemove.load()?1:0,pauseDirtMatches.load(),pauseDirtRemoved.load(),camHold.load()?1:0,camHeld.load(),camCuts.load(),gfx_hud::fade_hold());
     { char g[200]; flare_roll::status_line(g,sizeof g); BVR_LOG("[bo] %s",g); }
     { char g[200]; aim_depth::status_line(g,sizeof g); BVR_LOG("[bo] %s",g); }
+    { char g[400]; texture_swap::status_line(g,sizeof g); BVR_LOG("[bo] %s",g); }
     char line[1800]{}; afw::status_line(line,sizeof(line)); BVR_LOG("%s",line);
     dlss_bridge::status_line(line,sizeof(line)); BVR_LOG("%s",line);
     menu_state::status_line(line,sizeof(line)); BVR_LOG("[bo] %s | MAPBLIT2 passes without a scene blit blanked %u",line,gfx_hud::map_blits_provisional());
@@ -329,6 +333,8 @@ void* __fastcall calc_detour(void* self,void* edx,void* family,float* loc,int32_
         if(mapNow!=s_prevMap) { s_prevMap=mapNow; if(mapRec.load()) record_map(mapNow); }
     }
     const bool ours=depth && viewport==viewportNow;
+    first_person::note_player(self); // ARMS: Batman's mesh, also without a headset
+    arms::frame_tick(); // POSECACHE
     // FIRSTPERSON: this pair's eye point, from the first eye's pass (the second eye reuses it). self = the ULocalPlayer.
     if(ours && eyeSign && (eyeSign<0 || afwFrame)) {
         const bool menuUp=menu_state::live() && menu_state::menu_open();
@@ -401,11 +407,57 @@ void* __fastcall ctor_detour(void* self,void* edx,A28) {
     for(int j=0;j<3;j++) labelHead[j]=0.5f*((&eyes[0].px)[j]+(&eyes[1].px)[j]);
     int e=eyeSign<0 ? 0 : 1;
     M4 view=mul(base,delta(eyes[e]));
-    {   // LEANBACK: in first person the lens never goes back into his head when the player leans back
-        float o[3];
-        for(int i=0;i<3;i++) o[i]=-(view.m[3][0]*view.m[i][0]+view.m[3][1]*view.m[i][1]+view.m[3][2]*view.m[i][2]);
-        if(first_person::clamp_eye(o,worldScale.load()))
-            for(int j=0;j<3;j++) view.m[3][j]=-(o[0]*view.m[0][j]+o[1]*view.m[1][j]+o[2]*view.m[2][j]);
+    M4 otherView=mul(base,delta(eyes[1-e]));
+    {   // LEANBACK: in first person the lens never goes back into his head when the player leans back.
+        // LEANPAIR (2026-11, "when I lean back it glitches a little"): the limit used to pin EACH eye separately (both eyes
+        // squeezed onto one plane = broken 3D) and AFW's warped other eye was never limited at all (the two eyes disagreed).
+        // Now the head centre is limited and both eyes move by the same shift.
+        auto origin=[](const M4& m,float o[3]){ for(int i=0;i<3;i++) o[i]=-(m.m[3][0]*m.m[i][0]+m.m[3][1]*m.m[i][1]+m.m[3][2]*m.m[i][2]); };
+        auto place=[](M4& m,const float o[3]){ for(int j=0;j<3;j++) m.m[3][j]=-(o[0]*m.m[0][j]+o[1]*m.m[1][j]+o[2]*m.m[2][j]); };
+        float o[3],oo[3],c[3],sh[3]={0,0,0};
+        origin(view,o); origin(otherView,oo);
+        for(int i=0;i<3;i++) c[i]=0.5f*(o[i]+oo[i]);
+        if(first_person::lean_shift(c,worldScale.load(),sh)) {
+            for(int i=0;i<3;i++) { o[i]+=sh[i]; oo[i]+=sh[i]; }
+            place(view,o); place(otherView,oo);
+        }
+        // BODYFOLLOW: once per pair, the headset's level offset from where the game put the lens (the body slides under it)
+        if(eyeSign<0 || afwFrame) {
+            float anc[3],off[3]={0,0,0};
+            const bool ok=first_person::eye_anchor(anc);
+            if(ok) for(int i=0;i<3;i++) off[i]=c[i]+sh[i]-anc[i];
+            arms::set_body(ok,off);
+        }
+        // ARMS: once per pair, the controllers in game world space (the same mapping as the drawn view, incl. the lean shift)
+        if((eyeSign<0 || afwFrame) && first_person::active_pair() && arms::enabled()) {
+            bool valid[2]; float pos[2][3],fing[2][3],palm[2][3];
+            const float uu=worldScale.load();
+            for(int h=0;h<2;h++) {
+                float p[3],q[4];
+                valid[h]=vr::input_get_hand_pose(h,false,p,q);
+                if(!valid[h]) continue;
+                vr::HeadPose hp{p[0],p[1],p[2],q[0],q[1],q[2],q[3]};
+                apply_reference(hp);
+                // tracking -> the game camera's view space (z flipped, game units) -> world: w = (v - T) * R^T
+                const float b[3]={hp.px*uu,hp.py*uu,-hp.pz*uu};
+                auto toWorld=[&](const float v[3],bool point,float out[3]){
+                    for(int j=0;j<3;j++) { float s=0; for(int k=0;k<3;k++) s+=(v[k]-(point ? base.m[3][k] : 0.0f))*base.m[j][k]; out[j]=s+(point ? sh[j] : 0.0f); }
+                };
+                float wpos[3]; toWorld(b,true,wpos);
+                // grip axes (OpenXR: -Z = the pointing direction of a straightened index finger, +X = palm normal,
+                // into the palm of the RIGHT hand, away from the palm of the LEFT)
+                const float x=hp.qx,y=hp.qy,z=hp.qz,w=hp.qw;
+                const float X[3]={1-2*(y*y+z*z),2*(x*y+z*w),-(2*(x*z-y*w))};      // z flipped into view space
+                const float Z[3]={2*(x*z+y*w),2*(y*z-x*w),-(1-2*(x*x+y*y))};
+                float Xw[3],Zw[3]; toWorld(X,false,Xw); toWorld(Z,false,Zw);
+                for(int j=0;j<3;j++) {
+                    pos[h][j]=wpos[j]+Zw[j]*0.07f*uu;     // the wrist sits ~7 cm behind the grip centre
+                    fing[h][j]=-Zw[j];
+                    palm[h][j]=h==1 ? -Xw[j] : Xw[j];
+                }
+            }
+            arms::set_targets(valid,pos,fing,palm);
+        }
     }
     {   // FLAREROLL: this eye's tilt, as an angle in its picture (pixels, y down).
         // HEADROLL (JJ 2026-10-27 night: the streak "is no longer rotating when I roll my head ... but it is rotating when I look left
@@ -516,7 +568,7 @@ void* __fastcall ctor_detour(void* self,void* edx,A28) {
     M4 vp=mul(view,proj);
     dlss_bridge::set_pass(slotNow,eyeSign,&vp.m[0][0],&view.m[0][0],jx,jy,w,h);
     if(afwFrame) {
-        M4 other=mul(mul(base,delta(eyes[1-e])),lens(projection,1-e));
+        M4 other=mul(otherView,lens(projection,1-e)); // LEANPAIR: the same lean limit as the drawn eye
         M4 vpU=mul(view,unjittered),op=lens(projection,1-e);
         afw::set_pass(slotNow,e,&vp.m[0][0],&vpU.m[0][0],&other.m[0][0],op.m[2][2],op.m[3][2],w,h);
     }
@@ -822,6 +874,7 @@ bool install() {
     flare_roll::install(); // FLARESPRITE: note every vertex shader the game creates (before its device exists)
     detective::install();  // DETVR: record the detective screen shader candidates (before the game's device exists)
     flare_roll::settings_load(settings);
+    arms::install(settings); // ARMS: the pose hook + [arms] on
     first_person::install(imageBase,settings);
     const wchar_t* cmd=GetCommandLineW();
     auto* outputX=wcsstr(cmd,L"-BOOutputX="); auto* outputY=wcsstr(cmd,L"-BOOutputY=");
@@ -956,6 +1009,7 @@ bool handle_command(const char* args) {
     else if(!strcmp(args,"recenter")) recentre.store(true);
     else if(!strncmp(args,"afw ",4)) return afw::command(args+4);
     else if(!strncmp(args,"fp ",3)) return first_person::command(args+3);
+    else if(!strncmp(args,"arms ",5)) return arms::command(args+5);
     else if(!strncmp(args,"bats ",5)) return transitions::command(args+5);
     else if(!strncmp(args,"reflect ",8)) return reflect::command(args+8);
     else if(!strncmp(args,"dlss ",5)) { bool ok=dlss_bridge::command(args+5); settings_save(); return ok; }

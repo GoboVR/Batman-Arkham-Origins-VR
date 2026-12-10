@@ -21,6 +21,15 @@ void note_game_lens(float m00);
 // LEANBACK: the final eye's world origin (headset movement included); pushed forward along the look if leaning back would bring it
 // nearer than the set distance to his head. True = moved.
 bool clamp_eye(float origin[3], float unitsPerMetre);
+// ARMS: Batman's SkeletalMeshComponent (Pawn.Mesh) as last seen in gameplay, 0 if none.
+uintptr_t batman_mesh();
+bool active_pair(); // ARMS: this VR pair is drawn in first person from Batman's eyes
+bool active_recent(); // HEADMENU: active_pair() AND drawn in the last 150 ms (not stale behind a menu)
+bool eye_anchor(float out[3]); // BODYFOLLOW: this pair's lens point with the headset at the recentred spot (world)
+void note_player(void* localPlayer); // ARMS: every camera update (VR or not) - keeps batman_mesh() current
+// LEANPAIR (2026-11): the lean-back limit for the HEAD (the midpoint of both eyes): the shift to add to BOTH eyes, so the
+// limit never squeezes the eyes onto one plane (broken stereo) and AFW's other eye gets the same shift.
+bool lean_shift(const float headCentre[3], float unitsPerMetre, float shift[3]);
 // AIMFIND: 20 s recording of the controller + the objects it points to, with the game camera's yaw / pitch (TESTS button).
 void aim_finder_start();
 unsigned aim_finder_seconds_left(); // 0 = idle

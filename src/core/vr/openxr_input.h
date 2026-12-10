@@ -45,6 +45,8 @@ void input_draw_debug_ui();
 // as a quaternion - XR convention, like HeadPose; the adapter converts to
 // Unreal units.
 bool input_get_hand_pose(int hand, bool aimPose, float* pos3, float* quat4);
+// ARMS (Origins): the latest grip squeeze and trigger pull of a hand (0 left, 1 right), 0..1.
+void input_get_curl(int hand, float* grip, float* trigger);
 
 // Session 20 vrrec: sim overlay on the funnel above. While any slot is armed,
 // input_get_hand_pose serves the injected poses to ALL consumers (ray, model,

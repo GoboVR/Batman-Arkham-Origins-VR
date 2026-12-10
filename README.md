@@ -24,7 +24,14 @@ behind when the camera swings. Made the same way as [Batman City VR](https://git
 - **Menus, the map and loading screens** on screens in the room, with full-view bat transitions.
 - **Puddle reflections drawn for each eye**, so wet streets look right in both eyes.
 - **First person, if you want it**: tick FIRST PERSON in the VR menu, or click both thumbsticks twice quickly. The
-  camera sits at Batman's eyes and follows his head; it switches back by itself in menus, the map and movies, and whenever the game moves its camera away from him. Leaning back stops just in front of his face.
+  camera sits at Batman's eyes and follows his head; it switches back by itself in menus, the map and movies, and whenever the game moves his camera away from him. Leaning back stops just in front of his face.
+- **Hands that follow yours (first person)**: move a controller and Batman's arm follows it; the grip curls his
+  fingers and the trigger his index finger. His body slides along when you walk or lean, and his head is hidden, so
+  you look out of his own eyes. All three have their own tick in the VR menu.
+- **A level horizon**: only your head looks up and down, so the view no longer sits on a tilt and turning your head
+  does not roll the world with it.
+- **Turning with the stick**: in first person only the right stick turns you. When the game swings its camera behind
+  Batman (running sideways), the view stays where you look.
 - **Aim with your head**: hold the left trigger and the batclaw and other gadgets go where you look, in first and third
   person. The HUD and its reticle follow your head while you aim, and the aim allows for how far away the target is.
 - **Grapple points where you look**: look up or around with your head and the game's grapple markers appear on what

@@ -1,3 +1,105 @@
+## RECORD ONLY — the 2026-11-20/21 batch (written 2026-12-10 from the source tree on jarvis)
+
+The work below was done on 2026-11-20/21 and left **uncommitted and unrecorded**; this section is its record. It was done by an
+outside player working on a local copy of the author's repository, not by the author, so it is not an author-approved release and
+the quotes are the player's. Evidence grade is
+**SOURCE only**: the tree was never built from this computer (no build directory, no `re/evidence` receipt, no live log or headset
+verdict was saved with the batch) and #ROG did not answer SSH when this was written. Treat every item as built-and-tested-on-the-Ally
+only if a later receipt says so. Known gaps before a release: `CMakeLists.txt` still says `Origins-release-0.1.6` (a build from this
+tree would claim the old release, so it needs its own id), the installer does not copy or list `OriginsVR\quest_prompts.bin`, and
+`README.md` has no section for these options yet. Source changed: 268 lines in 12 files (input, XR input, scene, first person, menu
+state, adapter, frame inspector, CMake) plus new `src/game/origins/arms.cpp|.h` and `src/core/gfx/texture_swap.cpp|.h`.
+
+## ARMS (2026-11, player: "I wish when I moved my hands batman's hands moved") + PALMFLIP, POSECACHE, MENUHOLD, BODYFOLLOW, HIDEHEAD
+
+First person only: the mod moves Batman's own skeleton to the controllers, so his arms are his real arms in his real gloves. Pose
+finish `0xDAB7A0` is hooked (38-byte guard `83 3D ...`, RVA form) and the detour acts only when `self` is
+`first_person::batman_mesh()` (Pawn.Mesh, refreshed from every camera update so it also works without a headset). Skeleton facts,
+STATIC: `USkeletalMeshComponent+0x27C` SpaceBases (data/count, 32 bytes per bone, FQuat then translation), bone names from
+`USkeletalMesh+0xA4` NameIndexMap (TMap, stride 20, value at +8), parents from the RefSkeleton TArray located by its bone count.
+Solve: two-bone IK per arm with an elbow pole down and outward, hand orientation from his own finger / palm bones turned onto the
+controller's, forearm twist shared 1/3 and 2/3 along the twist bones so the wrist is not pinched, finger curl from grip
+(middle / ring / little) and trigger (index) through a quaternion arc. `scene.cpp` pushes once per VR pair: controller world pose
+(OpenXR -Z = index-finger direction, +X = palm normal; wrist 7 cm behind the grip centre) and the headset's offset from the lens
+point. Hands fade in and out at 4/s. Settings `[arms] on=1`, `hide_head=1`, `body_follow=1`; VR menu: "Batman's arms follow your
+hands", "Batman's body follows you when you walk or lean (first person)", "hide Batman's head in first person". Console `bo arms`:
+`status`, `on`, `off`, `bones`, `watch <i> [w|rw] [ms]`, plus flat tests that need no headset: `testik 0|1|2`, `curl 0..100`,
+`bodytest x y`, `hidetest 0|1`.
+
+- **PALMFLIP** ("the hands are flipped"): cross(fingers, index-pinky) points out of the palm on the RIGHT hand and out of the back
+  of the LEFT (LIVE bone dump: the idle fists' fingertips curl along +cross right, -cross left). It was negated on the right, so
+  each hand put its back where the controller's palm is - 180 deg about the fingers. Now the left hand is negated.
+- **POSECACHE** ("the model glitches a lot"): the pose finish also runs on frames where the game did not rebuild the skeleton, so
+  our edits went on top of themselves - the body shift added up and jumped, and the zero-scale head stayed baked in while paused.
+  The game's own per-bone pose is kept; a bone still holding exactly what we wrote gets its own value back first. `frame_tick()`
+  restores everything when the pose stops being finished and first person is not drawn. Counters `stale` / `restores`.
+- **MENUHOLD** ("pause menu still headless"): once paused the game stops finishing his pose, so the last gameplay frame (head
+  scaled away) stayed behind the menu. Start / Back are held back until 2 poses without our edits have been drawn (max 250 ms) and
+  then delivered; a tap released meanwhile is replayed for 120 ms. Uses the new second button filter `set_button_filter2` so the
+  ammo-mod filter keeps its own slot.
+- **BODYFOLLOW** ("if I move forward IRL batman's body stays behind me"): the whole body slides level under the headset by the
+  headset's offset from the lens point, clamped to 150 UU, applied to every bone before the arms are solved so the shoulders come
+  along.
+- **HIDEHEAD**: with the head bones scaled to zero the lens sits at his real eyes - 11 cm ahead of and 2 cm above Bip01_Head
+  (LIVE bone dump 18:52: FcFx_Eye_L/R at +10.8 forward, +1.7 up) - instead of 25 cm outside his face, and the lean-back limit drops
+  to 3 cm ahead of the head bone.
+- **HEADMENU** ("in the pause menu batman has no head"): `fpPair` / `eyeValid` were only refreshed by OUR VR passes, so behind a
+  pause scene the game draws some other way they stayed true. `active_recent()` = a first-person pair drawn in the last 150 ms;
+  the arm solve and the head hide stop when it is stale or a menu is open.
+
+## LEVEL (2026-11, player: "I feel like throwing up because 24/7 the view is like tilted on an angle")
+
+The drawn view is the body basis times the headset, and the body kept the game controller's own pitch (log: body pitch -4678 =
+26 deg down). A pitched base tips the horizon of the whole world, and yawing the head about that tilted axis also rolls it. Fix:
+with `[first_person] level=1` (default on) the body is yaw only and the headset alone owns up / down; the game controller's pitch
+then simply follows the head's look. Menu: "keep the horizon level (your head alone looks up / down - less sickness)".
+
+## STICKTURN (2026-11, player: "when moving my joystick left or right, at a certain point it just starts turning the camera around")
+
+The left stick, first person. Running sideways makes the game swing its camera round behind Batman by turning the controller's yaw,
+and the view body followed every change of it. With `[first_person] stick_turn_only=1` (default on) the body turns only while the
+RIGHT stick is pushed left / right; any other change of the controller's yaw (the game's own camera swing) is dropped and the next
+pair writes the look back over it.
+
+## LEANPAIR (2026-11, player: "when I lean back it glitches a little")
+
+The lean-back limit pinned EACH eye separately, so both eyes could be squeezed onto one plane (broken 3D), and AFW's warped other
+ eye was never limited at all, so the two eyes disagreed. Now the head centre (midpoint of both eyes) is limited and both eyes move
+by the same shift, AFW's eye included.
+
+## Quest/VDXR input fix (2026-11, after the brief's "holding both thumbsticks does nothing" and "the Y button does not work")
+
+Three separate causes, all SOURCE-backed, none with a saved live receipt:
+
+1. **The XInput hook was never installed.** The bridge hooks `XInputGetState` when it first sees `xinput1_3` / `xinput1_4` loaded,
+   and init runs once. At init `xinput1_4` was usually not loaded yet (only the overlay and the opening-logo skip load it later),
+   so every mod-side poll - VR-menu chord, first-person double tap, menu navigation, logo skip - saw only a REAL pad. With Touch
+   controllers arriving through OpenXR there is none, which is exactly the reported symptom. Fix: load the system `xinput1_4` at
+   init so the hook is always in place.
+2. **The composed pad hides both stick clicks while they are held together**, so the chord could not be seen even with the hook. The
+   XR layer now publishes the RAW Touch stick clicks every frame (`publish_raw_stick_clicks`) and mod-internal polls bracketed by
+   `set_menu_poll` get those bits OR'd in; the game never does.
+3. **Faces were BioShock's swapped map**: Touch Y sent B (cape stun) and Touch B sent Y (counter), and left X+Y paused the game
+   although X+Y is Arkham's special-combo takedown. New `input::PadProfile::Origins` (set in `adapter.cpp`): A run / glide / evade,
+   B cape stun / skip cutscene, X strike, Y counter, LB forensic, RB grapple, faces straight through. RS-click stays eaten (the
+   game's close zoom camera, ToggleCameraZoom, hides Batman in VR) and is the gadget modifier - flick the right stick to any dpad
+   slot. No X+Y pause chord.
+
+Note for the next report: in Arkham games **Y is counter and evade is double-tap A**, so "Y does not dodge" was a mapping
+expectation, not only a lost input; the Origins map now sends Y to counter.
+
+## TEXSWAP + Quest button prompts (2026-11, Ally/Quest)
+
+The game refuses a modified `BmGame.upk` ("Game corruption detected!"), so the four 256x256 Substitution atlases are replaced IN
+MEMORY as the game uploads them: `ID3D11Device::CreateTexture2D` (shared code, found through a throwaway device) plus the game's own
+context Map / Unmap / UpdateSubresource on first texture, each entry matched by an exact FNV-1a-64 hash of the original pixels, and
+chained into `frame_inspector`'s slots instead of a second (refused) hook. Data file `OriginsVR\quest_prompts.bin`, format
+`BVRTXSW1`: u32 count, then per entry u32 width, u32 height, u32 dxgiFormat, u32 bytes, u64 hash of original mip 0, replacement mip
+0 bytes, char name[32]. Made by `tools/patch_prompts.py` (original `BmGame.upk` + `rects.json` + `quest_glyphs`) into
+`../game-ui/patched/` (outside this repo: game content, not committed). The 32x32 icons and before/after sheets were previewed
+STATIC. **Gap:** `quest_prompts.bin` (262,380 bytes, sha256 `a253548ee3d491a90f35e4cc88efc6939752d81ebfc32359884ec233fd24e5b4`) is
+not copied by the installer and not in the manifest, so without it this feature does nothing.
+
 ## RELEASE 0.1.6 (2026-10-28, JJ: "go ahead with packaging these up for GitHub, updating the release notes, providing me with a
 ## shortened version of the release notes for each of the Discord channels")
 SCREENMARK test code removed (its job is done: it named the scanner material). Version 0.1.6 (CMake + make_package), build id

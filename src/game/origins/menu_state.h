@@ -26,5 +26,7 @@ unsigned long long menu_closed_at();
 void clear_stale(const char* why);           // the adapter's safety: the game has run on for a while
 // ENTRYHOLD: GetTickCount64 of the last IsPlayingFullScreenMovie answer TRUE (loading screens / videos), 0 = never.
 unsigned long long movie_seen_at();
+// ARMS: the text of FName index idx (GNames, found live); false until the name table is known.
+bool fname_text(int idx, char* out, unsigned n);
 
 } // namespace bvr::bo::menu_state

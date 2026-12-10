@@ -29,6 +29,7 @@ using SetPostGetStateFn = void(WINAPI*)(PostGetStateHook hook);
 
 std::atomic<bool> g_registered{false};
 std::atomic<ButtonFilter> g_buttonFilter{nullptr};
+std::atomic<ButtonFilter> g_buttonFilter2{nullptr}; // HEADMENU (Origins arms): a second, independent filter
 thread_local unsigned t_filterNesting=0;
 struct InputCall { InputCall() { ++t_filterNesting; } ~InputCall() { --t_filterNesting; } };
 std::atomic<bool> g_enabled{false};
@@ -299,6 +300,14 @@ std::atomic<bool> g_blockGamePad{false};
 std::atomic<uint64_t> g_blockUntilMs{0}; // keep blocking briefly after the menu closes
 std::atomic<uint32_t> g_blockedReads{0};
 thread_local bool t_menuPoll = false;
+// 2026-11 Quest/VDXR fix: raw XR stick clicks (see publish_raw_stick_clicks).
+std::atomic<uint16_t> g_rawStickClicks{0};
+std::atomic<uint64_t> g_rawStickClicksMs{0};
+uint16_t fresh_raw_stick_clicks() {
+    const uint64_t at = g_rawStickClicksMs.load(std::memory_order_relaxed);
+    if (!at || GetTickCount64() - at > 250) return 0; // publisher stopped: nothing held
+    return g_rawStickClicks.load(std::memory_order_relaxed);
+}
 
 // Both stick clicks together open/close the VR menu - the game must not see EITHER click. One
 // stick nearly always goes down a few frames before the other, and that lone first click used
@@ -345,9 +354,13 @@ void compose_over(DWORD userIndex, XINPUT_STATE* xs, DWORD* result) {
     struct FilterOnReturn {
         DWORD index; XINPUT_STATE* state; DWORD* result;
         ~FilterOnReturn() {
+            // Mod-internal menu polls see the raw XR stick clicks (menu chord, first-person double tap).
+            if(t_menuPoll && index==0 && state && result && *result==ERROR_SUCCESS)
+                state->Gamepad.wButtons |= fresh_raw_stick_clicks();
             if(t_menuPoll || t_filterNesting>1 || !state || !result || *result!=ERROR_SUCCESS ||
                g_blockGamePad.load() || GetTickCount64()<g_blockUntilMs.load()) return;
             if(auto fn=g_buttonFilter.load()) fn(index,&state->Gamepad.wButtons);
+            if(auto fn=g_buttonFilter2.load()) if(index==0) fn(index,&state->Gamepad.wButtons);
         }
     } filter{userIndex,xs,result};
     if (!t_menuPoll && xs) {
@@ -651,6 +664,21 @@ void install_dll_hooks() {
     if (g_dllHooksTried.load(std::memory_order_relaxed)) return;
 
     HMODULE h14 = GetModuleHandleW(L"xinput1_4.dll");
+    // 2026-11 Quest/VDXR fix: at init xinput1_4 is usually NOT loaded yet (the
+    // overlay and the opening-title skip load it later), and this function
+    // only ever runs once - so the hook was never installed and every mod-side
+    // XInputGetState (VR-menu chord, first-person double tap, menu navigation,
+    // logo skip) saw only a REAL pad. With Touch controllers arriving through
+    // OpenXR there is none, so none of those worked. Load it now so the hook
+    // is always in place; it is a system DLL the mod loads anyway.
+    if (!h14) {
+        wchar_t p14[MAX_PATH];
+        UINT n14 = GetSystemDirectoryW(p14, MAX_PATH);
+        if (n14 > 0 && n14 < MAX_PATH - 16) {
+            lstrcatW(p14, L"\\xinput1_4.dll");
+            h14 = LoadLibraryW(p14);
+        }
+    }
     // Real xinput1_3 by explicit system-dir path (WOW64-redirected for us) -
     // the basename resolves to our own proxy in the game folder.
     wchar_t sysPath[MAX_PATH];
@@ -881,7 +909,7 @@ PadProfile pad_profile() {
 }
 void set_pad_profile(PadProfile p) {
     int v = static_cast<int>(p);
-    if (v < 0 || v > static_cast<int>(PadProfile::Infinite))
+    if (v < 0 || v > static_cast<int>(PadProfile::Origins))
         v = static_cast<int>(PadProfile::Bioshock1);
     const int was = g_padProfile.exchange(v, std::memory_order_relaxed);
     if (was == v) return;
@@ -891,7 +919,9 @@ void set_pad_profile(PadProfile p) {
             "Infinite passes the faces straight through, FORWARDS RS-click "
             "(XToggleZoom) and gets a fourth dpad direction. Set once by the game "
             "adapter; BS1/BS2 never call it.",
-            was == 0 ? "swapped" : "infinite", v == 0 ? "swapped" : "infinite");
+            was == 0 ? "swapped" : was == 1 ? "infinite" : "origins",
+            v == 0 ? "swapped" : v == 1 ? "infinite" : "origins (Xbox layout: A run/evade, "
+            "B cape stun, X strike, Y counter; no X+Y pause chord; RS-click + flick = gadget dpad)");
 }
 
 float turn_scale() { return g_turnScale.load(std::memory_order_relaxed); }
@@ -925,6 +955,12 @@ std::atomic<bool> g_recenterChord{false};
 void queue_recenter_chord() {
     g_recenterChord.store(true, std::memory_order_relaxed);
     BVR_LOG("[input] recenter chord (both stick clicks) queued");
+}
+void publish_raw_stick_clicks(bool left, bool right) {
+    g_rawStickClicks.store(static_cast<uint16_t>((left ? XINPUT_GAMEPAD_LEFT_THUMB : 0) |
+                                                 (right ? XINPUT_GAMEPAD_RIGHT_THUMB : 0)),
+                           std::memory_order_relaxed);
+    g_rawStickClicksMs.store(GetTickCount64(), std::memory_order_relaxed);
 }
 bool take_recenter_chord() { return g_recenterChord.exchange(false, std::memory_order_relaxed); }
 
@@ -1223,5 +1259,6 @@ bool test_buttons_down() {
 }
 void set_menu_poll(bool on) { t_menuPoll = on; }
 void set_button_filter(ButtonFilter filter) { g_buttonFilter.store(filter); }
+void set_button_filter2(ButtonFilter filter) { g_buttonFilter2.store(filter); }
 
 } // namespace bvr::input

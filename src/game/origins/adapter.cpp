@@ -5,7 +5,10 @@
 #include "dlss_bridge.h"
 #include "core/framework/command.h"
 #include "core/input/dinput_block.h"
+#include "core/input/xinput_bridge.h"
 #include <cstring>
+#include <windows.h>
+#include "core/gfx/texture_swap.h"
 namespace bvr::bo {
 class OriginsAdapter final : public bvr::game::IGameAdapter {
 public:
@@ -14,6 +17,17 @@ public:
     }
     bool init(const bvr::pattern_scan::ProcessImage&) override {
         command::enable_present_pump();
+        // 2026-11 Quest/VDXR fix: Batman's Xbox layout for the Touch controllers (was BioShock's swapped map),
+        // and the gadget modifier is either the right-stick click or the left thumbrest.
+        input::set_pad_profile(input::PadProfile::Origins);
+        input::set_ammo_mod(input::AmmoMod::Both);
+        { // 2026-11 Quest/VDXR fix: Quest button prompts, swapped in memory (a modified BmGame.upk is refused by the game)
+            wchar_t path[MAX_PATH]{}; HMODULE self = nullptr;
+            if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                                   reinterpret_cast<LPCWSTR>(&bvr::texture_swap::install), &self) && GetModuleFileNameW(self, path, MAX_PATH)) {
+                if (wchar_t* slash = wcsrchr(path, L'\\')) { *slash = 0; wcscat_s(path, L"\\OriginsVR\\quest_prompts.bin"); bvr::texture_swap::install(path); }
+            }
+        }
         dlss_bridge::install_early();
         window::install();
         startup::install();

@@ -9,6 +9,7 @@
 // Every Pawn offset is City's + 0x18 except Location; the player -> controller link (City +0x30) and the controller ->
 // pawn field are found LIVE by the pawn's back-pointer, as City finds the second.
 #include "first_person.h"
+#include "arms.h"
 #include "aim_depth.h"
 #include "core/input/xinput_bridge.h"
 #include "core/ui/overlay.h"
@@ -46,6 +47,8 @@ std::atomic<float> forwardCm{25.0f}, upCm{0.0f}, headSmoothS{0.08f};
 // inside his head. The final eye may come no nearer than this to his head point along the look (level); sideways / up / down stay free.
 std::atomic<float> leanMinCm{15.0f};
 bool fpPair = false; // this pair is drawn in first person (apply reached its end)
+std::atomic<ULONGLONG> fpPairAt{0}; // HEADMENU: when the last first-person pair was drawn (the pose hook runs on its own clock)
+float pairAnchor[3] = {}; // BODYFOLLOW: where the lens sits with the headset at the recentred spot (world)
 std::atomic<unsigned> leanClamps{0};
 // CAMPOS (JJ 2026-10-25: "put the adjustable camera from our Arkham Knight mod panel into the other 3 arkham mods"; AKVR
 // TPOFFSET, akvr camera.cpp / hooks.cpp "camera position"): the third-person camera shifted left / right, down / up,
@@ -174,6 +177,24 @@ bool pairAimed = false; float pairBody[3][3] = {};                              
 // reference = the steered camera, MARKERLAG, MARKERPIN). The stick's own up / down stays while steering (taken only while the stick is
 // pushed up / down, so the game's pitch limit never drifts the body - City PADSEEN / LOOKSTEER).
 std::atomic<bool> lookTargets{true}, lookYaw{false};
+// LEVEL (2026-11 Ally/Quest fix, player: "I feel like throwing up because 24/7 the view is like tilted on an angle"): the drawn view is
+// body basis x headset, and the body kept the game controller's own pitch (log: "body pitch -4678" = 26 deg down). A pitched base tips
+// the whole world's horizon, and yawing the head about that tilted axis also ROLLS it (the HEADROLL note in scene.cpp). On: the body is
+// level (yaw only) and the headset alone owns up / down - the game controller's pitch then simply follows the head's look.
+// settings.ini [first_person] level=1 (default on).
+std::atomic<bool> levelHorizon{true};
+// STICKTURN (2026-11 Ally/Quest fix, player: "when moving my joystick left or right, at a certain point it just starts turning the
+// camera around" - the LEFT stick): running sideways, the game swings its camera round behind Batman by turning the controller's yaw,
+// and the view body followed every change of it. On (first person): the body turns only while the RIGHT stick is pushed left / right;
+// any other change of the controller's yaw (the game's own camera swing) is dropped, and the next pair writes the look back over it.
+// settings.ini [first_person] stick_turn_only=1 (default on).
+std::atomic<bool> stickTurnOnly{true};
+std::atomic<uintptr_t> g_batmanMesh{0}; // ARMS
+bool stick_yaw_pushed() {
+    int16_t rx = 0, ry = 0;
+    input::last_composed_sticks(nullptr, nullptr, &rx, &ry);
+    return rx > 6500 || rx < -6500;
+}
 bool pairFull = false;                // this pair steers for aiming (trigger)
 Rot stLast{};                         // the look last written into the controller
 // Third person: the game camera's boom changes with its pitch (looking up brings it down toward the ground). Its offset from his eye
@@ -212,11 +233,14 @@ bool state_drive(uintptr_t pc, const float headQ[4], bool full, bool yawToo) {
     Rot body = cur;
     if (stActive) {
         body.yaw = wrapU(int64_t(cur.yaw) - stYawOffset); // stick turns since the last pair stay
+        if (stickTurnOnly.load(std::memory_order_relaxed) && enabled.load(std::memory_order_relaxed) && !stick_yaw_pushed())
+            body.yaw = wrapU(int64_t(stLast.yaw) - stYawOffset); // STICKTURN: the game's own camera swing is not a turn
         if (stick_pitch_pushed()) {                       // LOOKSTEER: the stick's own up / down
             const int32_t p = wrapU(int64_t(stPitch) + wrapU(int64_t(cur.pitch) - stLast.pitch));
             stPitch = p > 12743 ? 12743 : p < -12743 ? -12743 : p; // +-70 deg
         }
     } else stPitch = wrapU(cur.pitch);
+    if (levelHorizon.load(std::memory_order_relaxed)) stPitch = 0; // LEVEL: the headset owns pitch
     body.pitch = stPitch;
     body.roll = 0;
     float B[3][3], D[3][3], f[3] = {};
@@ -488,6 +512,8 @@ void save() {
     WritePrivateProfileStringW(L"first_person", L"look_aim_trigger", aimMode.load() == 1 ? L"1" : L"0", settings);
     WritePrivateProfileStringW(L"first_person", L"look_targets", lookTargets.load() ? L"1" : L"0", settings);     // LOOKSTEER
     WritePrivateProfileStringW(L"first_person", L"look_targets_yaw", lookYaw.load() ? L"1" : L"0", settings);
+    WritePrivateProfileStringW(L"first_person", L"level", levelHorizon.load() ? L"1" : L"0", settings);
+    WritePrivateProfileStringW(L"first_person", L"stick_turn_only", stickTurnOnly.load() ? L"1" : L"0", settings);
     swprintf_s(v, L"%.3f", headSmoothS.load()); WritePrivateProfileStringW(L"first_person", L"head_smooth", v, settings);
     swprintf_s(v, L"%.1f", camRightCm.load()); WritePrivateProfileStringW(L"camera_position", L"right_cm", v, settings);
     swprintf_s(v, L"%.1f", camUpCm.load()); WritePrivateProfileStringW(L"camera_position", L"up_cm", v, settings);
@@ -538,6 +564,8 @@ void install(uintptr_t imageBase, const wchar_t* settingsPath) {
     aimMode.store(GetPrivateProfileIntW(L"first_person", L"look_aim_trigger", 1, settings) != 0 ? 1 : 0);
     lookTargets.store(GetPrivateProfileIntW(L"first_person", L"look_targets", 1, settings) != 0); // LOOKSTEER
     lookYaw.store(GetPrivateProfileIntW(L"first_person", L"look_targets_yaw", 1, settings) != 0);
+    levelHorizon.store(GetPrivateProfileIntW(L"first_person", L"level", 1, settings) != 0);
+    stickTurnOnly.store(GetPrivateProfileIntW(L"first_person", L"stick_turn_only", 1, settings) != 0);
     headSmoothS.store(get(L"head_smooth", 0.08f, 0.0f, 0.5f));
     camRightCm.store(get(L"right_cm", 0.0f, -300.0f, 300.0f, L"camera_position"));
     camUpCm.store(get(L"up_cm", 0.0f, -300.0f, 300.0f, L"camera_position"));
@@ -563,6 +591,7 @@ void update(void* localPlayer, const char* blocked) {
     const uintptr_t pawn = find_pawn(reinterpret_cast<uintptr_t>(localPlayer));
     if (!pawn) { state_release("no Batman"); tpCompUntil = 0; if (fp) gate("no Batman to follow (menu or cutscene)"); return; }
     aimPawnNow = pawn;
+    g_batmanMesh.store(word(pawn + kPawnMesh), std::memory_order_relaxed); // ARMS
     float loc[3] = {}, eh = 0;
     if (!rd(pawn + kPawnLocation, loc, 12) || !rd(pawn + kPawnEyeHeight, &eh, 4) || !finite3(loc) || !std::isfinite(eh)) return;
     eye[0] = loc[0]; eye[1] = loc[1]; eye[2] = loc[2] + eh; // APawn::GetPawnViewLocation
@@ -669,6 +698,14 @@ void apply(float view[4][4], float unitsPerMetre, const float headQ[4], bool fir
                                  ? "head aim off" : "left trigger released");
     }
     if (pairAimed) for (int i = 0; i < 3; ++i) for (int j = 0; j < 3; ++j) view[i][j] = pairBody[i][j];
+    else if (levelHorizon.load(std::memory_order_relaxed)) { // LEVEL without head steering: the game camera's yaw only
+        const float g[3] = {view[0][2], view[1][2], view[2][2]};
+        if (g[0] * g[0] + g[1] * g[1] > 1e-4f) {
+            Rot r = look_rot(g); r.pitch = 0; r.roll = 0;
+            float B[3][3]; basis(r, B);
+            for (int i = 0; i < 3; ++i) for (int j = 0; j < 3; ++j) view[i][j] = B[i][j];
+        }
+    }
     if (firstEye) {
         const float f0[3] = {view[0][2], view[1][2], view[2][2]};
         pairLookValid = false;
@@ -687,16 +724,20 @@ void apply(float view[4][4], float unitsPerMetre, const float headQ[4], bool fir
             if (l2 > 1e-3f) { pairPush[0] = f0[0] / l2; pairPush[1] = f0[1] / l2; pushValid = true; }
         }
     }
-    const float cm = unitsPerMetre * 0.01f, fwd = pushValid ? forwardCm.load(std::memory_order_relaxed) * cm : 0.0f;
-    const float n[3] = {eye[0] + pairPush[0] * fwd, eye[1] + pairPush[1] * fwd, eye[2] + upCm.load(std::memory_order_relaxed) * cm};
+    // HIDEHEAD (arms.cpp): with his head scaled away the lens sits at his real eyes - 11 cm ahead of and 2 cm above the
+    // Bip01_Head bone (LIVE bone dump 18:52: FcFx_Eye_L/R at +10.8 forward, +1.7 up) - instead of the 25 cm outside his face.
+    const bool hh = arms::head_hidden();
+    const float cm = unitsPerMetre * 0.01f, fwd = pushValid ? (hh ? 11.0f : forwardCm.load(std::memory_order_relaxed)) * cm : 0.0f;
+    const float n[3] = {eye[0] + pairPush[0] * fwd, eye[1] + pairPush[1] * fwd, eye[2] + (hh ? 2.0f : upCm.load(std::memory_order_relaxed)) * cm};
     for (int j = 0; j < 3; ++j) view[3][j] = -(n[0] * view[0][j] + n[1] * view[1][j] + n[2] * view[2][j]);
-    if (firstEye) fpPair = true;
+    if (firstEye) { fpPair = true; fpPairAt.store(GetTickCount64(), std::memory_order_relaxed); for (int j = 0; j < 3; ++j) pairAnchor[j] = n[j]; }
     frames.fetch_add(1, std::memory_order_relaxed);
 }
 
 bool clamp_eye(float o[3], float unitsPerMetre) {
     if (!fpPair || !eyeValid || !pushValid) return false;
-    const float minF = fminf(leanMinCm.load(std::memory_order_relaxed), forwardCm.load(std::memory_order_relaxed)) * unitsPerMetre * 0.01f;
+    const float minF = (arms::head_hidden() ? 3.0f : fminf(leanMinCm.load(std::memory_order_relaxed), forwardCm.load(std::memory_order_relaxed))) *
+                       unitsPerMetre * 0.01f; // HIDEHEAD: nothing to clip into - lean back to 3 cm ahead of the head bone
     const float s = (o[0] - eye[0]) * pairPush[0] + (o[1] - eye[1]) * pairPush[1];
     if (s >= minF) return false;
     o[0] += (minF - s) * pairPush[0]; o[1] += (minF - s) * pairPush[1];
@@ -704,7 +745,26 @@ bool clamp_eye(float o[3], float unitsPerMetre) {
     return true;
 }
 
+bool lean_shift(const float c[3], float unitsPerMetre, float shift[3]) {
+    shift[0] = shift[1] = shift[2] = 0.0f;
+    float o[3] = {c[0], c[1], c[2]};
+    if (!clamp_eye(o, unitsPerMetre)) return false;
+    for (int i = 0; i < 3; ++i) shift[i] = o[i] - c[i];
+    return true;
+}
+
 bool left_trigger_now() { return left_trigger_held(); }
+void note_player(void* localPlayer) {
+    if (!localPlayer) return;
+    if (const uintptr_t pawn = find_pawn(reinterpret_cast<uintptr_t>(localPlayer)))
+        g_batmanMesh.store(word(pawn + kPawnMesh), std::memory_order_relaxed);
+}
+bool active_pair() { return fpPair && eyeValid; }
+// HEADMENU (2026-11-21, "in the pause menu batman has no head"): fpPair / eyeValid are only refreshed by OUR VR passes, so
+// when the game draws the pause scene some other way they stayed true. Recent = a first-person pair drawn in the last 150 ms.
+bool active_recent() { return active_pair() && GetTickCount64() - fpPairAt.load(std::memory_order_relaxed) < 150; }
+bool eye_anchor(float out[3]) { if (!active_pair()) return false; for (int j = 0; j < 3; ++j) out[j] = pairAnchor[j]; return true; }
+uintptr_t batman_mesh() { const uintptr_t m = g_batmanMesh.load(std::memory_order_relaxed); return object(m) ? m : 0; }
 
 void note_game_lens(float m00) { // ZOOMFOLLOW: game thread, each pass before apply
     if (!(m00 > 0.0f) || !std::isfinite(m00)) return;
@@ -735,6 +795,15 @@ void draw_look_ui() { // LOOKSTEER (both views)
 void draw_ui() { // at the top of the panel: it changes the whole view (City)
     bool fp = enabled.load();
     if (ImGui::Checkbox("FIRST PERSON  (or click both sticks twice quickly)", &fp)) set_on(fp);
+    bool lv = levelHorizon.load();
+    if (ImGui::Checkbox("   keep the horizon level  (your head alone looks up / down - less sickness)", &lv)) {
+        levelHorizon.store(lv); save(); BVR_LOG("[bo] level horizon %s", lv ? "ON" : "off");
+    }
+    bool so = stickTurnOnly.load();
+    if (ImGui::Checkbox("   only the right stick turns you  (the game's camera never swings you round)", &so)) {
+        stickTurnOnly.store(so); save(); BVR_LOG("[bo] stick turn only %s", so ? "ON" : "off");
+    }
+    arms::draw_ui(); // ARMS
     draw_look_ui();
     if (!fp) {
         bool a3 = lookAim3p.load();

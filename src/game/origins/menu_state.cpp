@@ -722,4 +722,5 @@ void dump() {
 
 unsigned long long movie_seen_at() { return g_movieAt.load(std::memory_order_relaxed); }
 
+bool fname_text(int idx, char* out, unsigned n) { return name_text(idx, out, n); }
 } // namespace bvr::bo::menu_state

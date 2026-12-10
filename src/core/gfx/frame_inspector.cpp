@@ -29,6 +29,7 @@
 #include <cstring>
 #include <map>
 #include <vector>
+#include "core/gfx/texture_swap.h"
 
 namespace bvr::frame_inspector {
 namespace {
@@ -1248,6 +1249,9 @@ bool install(void** ctxVtable) {
 
     int hooked = 0;
     for (const Slot& s : slots) {
+        // TEXSWAP owns UpdateSubresource when it is live: chain behind it instead of a second (refused) hook.
+        if ((s.index == 48 || s.index == 14 || s.index == 15) &&
+            bvr::texture_swap::chain(s.index, ctxVtable[s.index], s.detour, s.original)) { ++hooked; continue; }
         MH_STATUS status = MH_CreateHook(ctxVtable[s.index], s.detour, s.original);
         if (status == MH_OK) status = MH_QueueEnableHook(ctxVtable[s.index]);
         if (status == MH_OK) {

@@ -1,5 +1,24 @@
 # Origins external-file changes
 
+## 2026-11-20/21 — the unrecorded batch (record written 2026-12-10)
+
+Source-only batch; see BUILD_PLAN.md "RECORD ONLY - the 2026-11-20/21 batch". No game EXE, `BmGame.upk`, shader, movie,
+sound bank or package on disk was changed. `BmGame.upk` and `Startup.upk` were READ and unpacked for analysis only (unpacked
+buffers and preview pictures stay in `../game-ui/`, outside this repository, because they are game content).
+
+The only installed files this batch adds or reads are the mod's own:
+
+| File | Change | Why | Undo |
+|---|---|---|---|
+| `%LOCALAPPDATA%\Batman_Origins\settings.ini` | the mod writes new keys with their defaults: `[arms] on`, `hide_head`, `body_follow`; `[first_person] level`, `stick_turn_only` (all default 1) | the new VR-menu switches remember their choice | delete the keys or uninstall with `-KeepSettings` off |
+| `<game>\SinglePlayer\Binaries\Win32\OriginsVR\quest_prompts.bin` | read at startup if present; **not yet copied by the installer and not in the manifest** | the Quest button prompts, swapped into the game's textures in memory (a modified `BmGame.upk` is refused by the game) | delete the file; without it the swap does nothing |
+
+The batch also writes notes into the mod's own log only (`[arms]`, `MENUHOLD`, `POSECACHE`, `LEVEL`, `STICKTURN`, `LEANPAIR`,
+`HEADMENU`, `TEXSWAP`, pad-profile lines). Nothing outside the mod's folder and the game's Win32 directory is touched.
+
+Before a release: add `quest_prompts.bin` to `tools/Install-VR.ps1`, `install/Install-BatmanOriginsVR.ps1`, the manifest and the
+uninstaller (it is a manifest-owned file), and give the build its own id (CMakeLists still says `Origins-release-0.1.6`).
+
 ## 2026-10-11 — initial VR implementation O1B
 
 The isolated Origins source now contains City-derived core/AFW/DLSS code with

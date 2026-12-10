@@ -12,6 +12,7 @@ namespace bvr::input {
 // Adapter button consumption after composition; the owner keeps the release.
 using ButtonFilter = void (*)(unsigned userIndex, uint16_t* buttons);
 void set_button_filter(ButtonFilter filter);
+void set_button_filter2(ButtonFilter filter); // a second slot (Origins arms: menu buttons held back a few frames)
 
 // Mirrors XINPUT_GAMEPAD (12 bytes) without leaking Xinput.h to callers.
 struct Gamepad {
@@ -151,6 +152,14 @@ int take_snap_steps(); // +right/-left steps queued since the last drain
 // only after both release) and each game adapter drains it into its own
 // recenter request. Additive: nothing fires unless an adapter drains it.
 void queue_recenter_chord();
+
+// 2026-11 Quest/VDXR fix: the RAW Touch thumbstick clicks, published by the XR
+// layer every frame. The composed pad hides both clicks while they are held
+// together (and some maps eat RS-click entirely), so the mod's own menu-gesture
+// reads (overlay chord hold / double tap) could never see the chord when the
+// controllers arrive through OpenXR rather than as a real XInput pad. Mod-
+// internal polls (set_menu_poll) get these bits OR'd in; the game never does.
+void publish_raw_stick_clicks(bool left, bool right);
 bool take_recenter_chord();
 
 // Session 44 (Infinite I7): WHICH pad map the XR composer builds.
@@ -168,7 +177,13 @@ bool take_recenter_chord();
 // XR frame - a single scalar rather than a struct of fields so a live A/B can
 // never compose a half-switched pad. The tables themselves live next to the
 // composer in core/vr/openxr_input.cpp.
-enum class PadProfile { Bioshock1 = 0, Infinite = 1 };
+// Origins (2026-11 Quest/VDXR fix): Batman's own pad layout - the Touch faces
+// land straight on the Xbox bits the game's BmInput.ini binds (A run/evade,
+// B cape stun, X strike, Y counter), left X+Y is NOT a pause chord (X+Y is the
+// Arkham special-combo takedown), RS-click is eaten (ToggleCameraZoom hides
+// Batman in VR) and doubles as the gadget modifier, with all four dpad
+// directions for the gadget slots.
+enum class PadProfile { Bioshock1 = 0, Infinite = 1, Origins = 2 };
 PadProfile pad_profile();
 void set_pad_profile(PadProfile p);
 
