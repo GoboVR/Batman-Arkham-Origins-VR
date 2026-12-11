@@ -1,6 +1,7 @@
 package app.gamenative.gamefixes
 
 import android.content.Context
+import app.gamenative.BuildConfig
 import app.gamenative.data.GameSource
 import com.winlator.container.Container
 import java.io.File
@@ -70,6 +71,11 @@ val STEAM_Fix_209000: KeyedGameFix = object : KeyedGameFix {
         container: Container,
     ): Boolean {
         return try {
+            // VR only: the mod talks to the Windows OpenXR runtime that only the XR builds (legacyXr, modernXr) carry.
+            // On a normal build nothing would use it, and an untouched install stays untouched.
+            // (Game fixes run before the XR session sets XR_RUNTIME_JSON, so a per-launch test is not possible here;
+            // see PR.md, "Gate" for the one-line change in XServerScreen that would make it per launch.)
+            if (!BuildConfig.XR_BUILD) return false
             val binDir = binariesDir(installPath) ?: return false
             val exe = File(binDir, "BatmanOrigins.exe")
             val payload = File(context.filesDir, ORIGINS_VR_PAYLOAD)

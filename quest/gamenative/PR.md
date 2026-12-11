@@ -27,6 +27,9 @@ No game file is edited: no exe, no package, no shader, no settings. So a Steam v
 two files, and the next launch puts them back. The copy is skipped when the destination already has the same size,
 so a launch with nothing to do does no work.
 
+It runs in the **XR builds only** (`BuildConfig.XR_BUILD`, which is true for `legacyXr` and `modernXr`); on a normal
+build nothing is copied, because that build has no Windows OpenXR runtime for the mod to use.
+
 It is careful about three things:
 
 - **Game exe check.** The mod supports one retail build (`SHA-256 1c373ed6…e5c2`). Any other build is left alone
@@ -55,6 +58,15 @@ into `SinglePlayer\Binaries\Win32`; the fix then only repairs them after an upda
 `OriginsVR\quest_prompts.bin` comes from the game's own texture atlases, repainted, so it is game content: it can be
 left out (the prompts then stay on Xbox), and the mod does not need it to run.
 
+## The gate, and why it is not per launch
+
+`GameFixesRegistry.applyFor` runs at `XServerScreen.kt:4698`, before
+`WindowsVrRuntimeService.afterContainerEnvironmentMerged` adds `XR_RUNTIME_JSON` at `XServerScreen.kt:4772`, so a fix
+cannot tell at that moment whether this launch is a VR one. The gate is therefore the build flavour. If you want it
+per launch, the smallest change is to pass the session's VR state into `applyFor` (or call it after the environment
+merge) and check that instead; say the word and I will add it to this PR. Until then, an XR build playing Origins
+flat also sees the two DLLs, which is what the flat-launch risk below is about.
+
 ## Registry line
 
 ```kotlin
@@ -69,10 +81,10 @@ involved. It needs the XR build; the standard build has no runtime and the mod w
 
 ## Risks and open questions (please read before merging)
 
-1. **Flat launches.** The proxy is in the game folder for every launch, not only a VR one. The mod's own Windows
-   tests show a normal launch stays flat, but inside the XR container a runtime is always present, so a flat start
-   may open a VR session. Needs a device test. If it does, the fix should apply only when the player picks an XR
-   launch.
+1. **Flat launches in an XR build.** The files are only installed by an XR build, but such a build can also play
+   Origins flat. The mod's own Windows tests show a normal launch stays flat, yet a runtime is always present in the
+   XR container, so a flat start may open a VR session. Needs a device test; see the gate section for the per-launch
+   change if it turns out to matter.
 2. **No device test yet.** Nothing in this PR has run on a headset. The equivalent copy step is tested on Linux
    against a copy of the game folder, and the mod itself has live Windows evidence; the XR bridge path is unproven.
 3. **Another xinput proxy.** If a player already has a different `xinput1_3.dll` there (another mod), this fix
@@ -84,6 +96,10 @@ involved. It needs the XR build; the standard build has no runtime and the mod w
 
 ## Testing done
 
-- The copy logic mirrors `tools/install-quest.py` in the mod's repository, which was run against a test tree
-  (files, manifest, profile, foreign proxy backup) on Linux.
-- Not tested: Kotlin compile in your tree, and any run on Android or on a headset.
+- **Compiled** with kotlinc 2.5.0 against this repository's real `GameFix.kt` and the real `GameSource` enum (copied
+  verbatim from `data/LibraryItem.kt`), with small stubs for `android.content.Context`, `com.winlator.container.Container`,
+  `timber.log.Timber` and `app.gamenative.BuildConfig`. No errors, no warnings.
+- **Ran** the compiled class on a fake tree (a prefix with one user, a game folder with a copy of the real retail exe,
+  and a payload): files copied, profile written, second run did nothing, a deleted file was repaired, another game build
+  was left alone, no payload was harmless. The same test with `XR_BUILD = false` copied nothing and wrote no profile.
+- Not tested: a compile inside the Gradle project (Android SDK not on this machine), any run on Android, any headset.

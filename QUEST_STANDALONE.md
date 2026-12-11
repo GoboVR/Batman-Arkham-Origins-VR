@@ -53,7 +53,8 @@ None of these bundle the game. The Steam login and download stay the player's ow
   puts the Quest profile in place when the data folder has no settings.
 - `tools/prompts/`: the recipe for the Quest prompts, so the data file can be rebuilt.
 - `quest/gamenative/`: the game fix for GameNative itself (`STEAM_209000.kt`) and its pull request description
-  (`PR.md`). Not compiled or run yet; the registry line it needs is in the PR text.
+  (`PR.md`). It compiles (kotlinc 2.5.0, against GameNative's real `GameFix.kt`) and its logic passed ten checks on a
+  fake tree, but it has not run in the Gradle project or on a headset. It applies in XR builds only.
 
 ## Test plan, in order
 
