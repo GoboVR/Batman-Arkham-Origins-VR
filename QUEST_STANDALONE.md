@@ -52,6 +52,8 @@ None of these bundle the game. The Steam login and download stay the player's ow
   checks the game exe, copies the mod's files, skips the DLSS helper, writes `originsvr_manifest.json`, and
   puts the Quest profile in place when the data folder has no settings.
 - `tools/prompts/`: the recipe for the Quest prompts, so the data file can be rebuilt.
+- `quest/gamenative/`: the game fix for GameNative itself (`STEAM_209000.kt`) and its pull request description
+  (`PR.md`). Not compiled or run yet; the registry line it needs is in the PR text.
 
 ## Test plan, in order
 
