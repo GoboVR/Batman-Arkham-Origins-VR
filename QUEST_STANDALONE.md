@@ -54,9 +54,10 @@ None of these bundle the game. The Steam login and download stay the player's ow
   checks the game exe, copies the mod's files, skips the DLSS helper, writes `originsvr_manifest.json`, and
   puts the Quest profile in place when the data folder has no settings.
 - `tools/prompts/`: the recipe for the Quest prompts, so the data file can be rebuilt.
-- `quest/gamenative/mod-pack/` and `tools/make-mod-pack.py`: the pack GameNative imports as a mod, and the script
-  that builds it. Tested on a test tree: the zip carries the four files under
-  `SinglePlayer/Binaries/Win32/`, and a wrong proxy or a missing transition recording is refused.
+- `quest/gamenative/mod-pack/` and `tools/make-mod-pack.py`: the pack GameNative imports as a mod, a second tiny mod
+  for the headset profile (`--with-settings`, written to `C: Drive`), and the script that builds both. Tested on a test
+  tree: the zip carries the four files under `SinglePlayer/Binaries/Win32/`, and a wrong proxy, a missing transition
+  recording or a profile without AFW is refused. The on-device checklist is `mod-pack/QUEST-CHECKLIST.md`.
 - `quest/gamenative/fix-upstream/`: the alternative, a game fix (`STEAM_209000.kt`) with its pull request text
   (`PR.md`). It compiles (kotlinc 2.5.0, against GameNative's real `GameFix.kt`) and its logic passed ten checks on a
   fake tree, but it has not run in the Gradle project or on a headset. It applies in XR builds only.

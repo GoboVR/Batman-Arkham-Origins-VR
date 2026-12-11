@@ -15,6 +15,7 @@ That is the whole mod: the game loads `xinput1_3.dll` from its own folder, that 
 and the rest is data the mod reads. No file of the game is replaced.
 
   python tools/make-mod-pack.py --package "<unpacked release>" --out dist/BatmanOriginsVR-GameNative.zip
+  python tools/make-mod-pack.py --package "<unpacked release>" --with-settings   # also a settings-only mod
 
 --package is an unpacked release zip (`files/OriginsVR` next to the DLLs) or a development build output
 (`OriginsVR` next to the DLLs). NVIDIA's DLSS helper is left out: there is no DLSS on a headset.
@@ -23,6 +24,7 @@ import argparse, hashlib, os, sys, zipfile
 
 MARKER = b'[batman_origins-proxy]'
 GAME_SUBDIR = 'SinglePlayer/Binaries/Win32'
+DEFAULT_PROFILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'install', 'quest-profile.ini')
 
 
 def sha(path):
@@ -45,6 +47,9 @@ def main():
     ap = argparse.ArgumentParser(description='Build the GameNative mod pack for Batman Origins VR.')
     ap.add_argument('--package', required=True, help='an unpacked release, or a build/Release output folder')
     ap.add_argument('--out', default=os.path.join('dist', 'BatmanOriginsVR-GameNative.zip'))
+    ap.add_argument('--with-settings', '--settings', dest='settings', nargs='?', const=DEFAULT_PROFILE,
+                    default=None, metavar='PROFILE',
+                    help='also write a settings-only mod for the container C: drive (default: install/quest-profile.ini)')
     a = ap.parse_args()
     package = os.path.abspath(a.package)
 
@@ -81,10 +86,28 @@ def main():
     for n in names:
         print('  ', n)
     print(f'{out}: {len(names)} files, {os.path.getsize(out) / 1e6:.1f} MB, sha256 {sha(out)}')
+    if a.settings:
+        # The mod's settings live in %LOCALAPPDATA%, which a game-folder mod cannot reach. GameNative mods can target
+        # the container's C: drive too, so this second, tiny mod writes the headset profile once.
+        prof = os.path.abspath(a.settings)
+        if not os.path.isfile(prof):
+            sys.exit(f'{prof} is missing: point --settings at a profile, or leave the flag out.')
+        text = open(prof, 'rb').read()
+        if b'afw=1' not in text.lower():
+            sys.exit(f'{prof} does not turn AFW on, so it is not the headset profile.')
+        s_out = os.path.join(os.path.dirname(out), 'BatmanOriginsVR-Settings-GameNative.zip')
+        with zipfile.ZipFile(s_out, 'w', zipfile.ZIP_DEFLATED) as z:
+            z.writestr('users/xuser/AppData/Local/Batman_Origins/settings.ini', text)
+        with zipfile.ZipFile(s_out) as z:
+            assert z.testzip() is None
+            print('   ', z.namelist()[0], '(target: C: Drive)')
+        print(f'{s_out}: settings mod, {os.path.getsize(s_out)} bytes, sha256 {sha(s_out)}')
+
     print('')
     print('In GameNative: open Batman: Arkham Origins > Mods > add a local mod, pick this zip, then switch it on.')
-    print('The mod\'s own folder (AppData\\Local\\Batman_Origins) needs two settings once - see')
-    print('quest/gamenative/mod-pack/README.md.')
+    if not a.settings:
+        print('No settings mod: set AFW on and VR resolution about 0.55 in the VR menu, or add --with-settings.')
+    print('Steps and log lines: quest/gamenative/mod-pack/QUEST-CHECKLIST.md.')
 
 
 if __name__ == '__main__':
