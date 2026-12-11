@@ -11,13 +11,15 @@ The only installed files this batch adds or reads are the mod's own:
 | File | Change | Why | Undo |
 |---|---|---|---|
 | `%LOCALAPPDATA%\Batman_Origins\settings.ini` | the mod writes new keys with their defaults: `[arms] on`, `hide_head`, `body_follow`; `[first_person] level`, `stick_turn_only` (all default 1) | the new VR-menu switches remember their choice | delete the keys or uninstall with `-KeepSettings` off |
-| `<game>\SinglePlayer\Binaries\Win32\OriginsVR\quest_prompts.bin` | read at startup if present; **not yet copied by the installer and not in the manifest** | the Quest button prompts, swapped into the game's textures in memory (a modified `BmGame.upk` is refused by the game) | delete the file; without it the swap does nothing |
+| `<game>\SinglePlayer\Binaries\Win32\OriginsVR\quest_prompts.bin` | copied by the installer, listed in `originsvr_manifest.json`, removed with the `OriginsVR` folder by the uninstaller (2026-12-10) | the Quest button prompts, swapped into the game's textures in memory (a modified `BmGame.upk` is refused by the game) | delete the file; without it the swap does nothing |
 
 The batch also writes notes into the mod's own log only (`[arms]`, `MENUHOLD`, `POSECACHE`, `LEVEL`, `STICKTURN`, `LEANPAIR`,
 `HEADMENU`, `TEXSWAP`, pad-profile lines). Nothing outside the mod's folder and the game's Win32 directory is touched.
 
-Before a release: add `quest_prompts.bin` to `tools/Install-VR.ps1`, `install/Install-BatmanOriginsVR.ps1`, the manifest and the
-uninstaller (it is a manifest-owned file), and give the build its own id (CMakeLists still says `Origins-release-0.1.6`).
+Done on 2026-12-10: `quest_prompts.bin` is an owned file everywhere - CMake copies it into the build output, `make_package.py`
+puts it in the package, `install/Install-BatmanOriginsVR.ps1` refuses a download without it and lists it in the manifest, and the
+uninstaller removes it with the `OriginsVR` folder. The version is 0.1.7 and the build id is `Origins-dev-0.1.7` (CMake makes it from
+the version plus a stage word; set the stage to `release` for a real release).
 
 ## 2026-10-11 — initial VR implementation O1B
 

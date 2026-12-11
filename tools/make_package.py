@@ -9,7 +9,7 @@ import argparse, hashlib, os, re, shutil, sys, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-VERSION = '0.1.6'
+VERSION = '0.1.7'
 ap = argparse.ArgumentParser()
 ap.add_argument('--settings', default=os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Batman_Origins', 'settings.ini'))
 a = ap.parse_args()
@@ -37,6 +37,8 @@ ov = os.path.join('files', 'OriginsVR')
 put(os.path.join(HERE, 'Launch-VR.ps1'), os.path.join(ov, 'Launch-VR.ps1'))
 put(os.path.join(HERE, 'Graphics-Profile.ps1'), os.path.join(ov, 'Graphics-Profile.ps1'))
 put(os.path.join(ROOT, 'assets', 'bat-wipe.bin'), os.path.join(ov, 'bat-wipe.bin'))
+# Quest button prompts: repainted from the game's own atlases, so game content - release zip only, like the bat recording.
+put(os.path.join(ROOT, 'assets', 'quest_prompts.bin'), os.path.join(ov, 'quest_prompts.bin'))
 for src, name in ((os.path.join(ROOT, 'LICENSE-bioshock-vr.txt'), 'LICENSE-bioshock-vr.txt'),
                   (os.path.join(ROOT, 'LICENSE-luma-framework.md'), 'LICENSE-luma-framework.md'),
                   (os.path.join(ROOT, 'third_party', 'minhook', 'LICENSE.txt'), 'LICENSE-MinHook.txt'),
@@ -67,6 +69,8 @@ for dp, _, fs in os.walk(stage):
             b = open(os.path.join(dp, f), 'rb').read()
             if b.count(b'\n') != b.count(b'\r\n'): bad.append(f + ': not CRLF')
 if b'[batman_origins-proxy]' not in open(os.path.join(stage, 'xinput1_3.dll'), 'rb').read(): bad.append('xinput1_3.dll is not ours')
+if open(os.path.join(stage, 'files', 'OriginsVR', 'quest_prompts.bin'), 'rb').read(8) != b'BVRTXSW1':
+    bad.append('quest_prompts.bin is not a BVRTXSW1 data file')
 st = open(os.path.join(stage, 'files', 'settings.ini'), encoding='utf-8', errors='replace').read()
 for key in ('[view]', '[launch]', '[hud]', '[bats]'):
     if key not in st: bad.append(f'settings.ini lacks {key}')

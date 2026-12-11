@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(BatmanOriginsVR VERSION 0.1.6 LANGUAGES C CXX)
+project(BatmanOriginsVR VERSION 0.1.7 LANGUAGES C CXX)
 if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
   message(FATAL_ERROR "Origins probe requires MSVC Win32: -G \"Visual Studio 17 2022\" -A Win32")
 endif()
@@ -12,9 +12,14 @@ file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS src/core/*.cpp)
 add_library(batman_origins SHARED ${CORE_SOURCES}
  src/hash.cpp tests/hud_boundary_selftest.cpp src/game/adapter_registry.cpp src/game/origins/adapter.cpp
  src/game/origins/scene.cpp src/game/origins/flare_roll.cpp src/game/origins/aim_depth.cpp src/game/origins/window.cpp src/game/origins/startup.cpp src/game/origins/transitions.cpp src/game/origins/wipe.cpp src/game/origins/afw.cpp src/game/origins/dlss_bridge.cpp src/game/origins/reflect.cpp src/game/origins/menu_state.cpp src/game/origins/first_person.cpp src/game/origins/arms.cpp src/game/origins/markers.cpp src/game/origins/detective.cpp)
+# The build id goes into every log line (framework.cpp, crash.cpp), so a log always names the build it came from. It is
+# made from the version above and one stage word, so a development build can never be taken for a released one: set
+# BVR_RELEASE_STAGE to "release" only for a version that is actually released.
+set(BVR_RELEASE_STAGE "dev")
+set(BVR_BUILD_ID "Origins-${BVR_RELEASE_STAGE}-${PROJECT_VERSION}")
 file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/generated")
 file(WRITE "${CMAKE_BINARY_DIR}/generated/bvr_version.h"
- "#pragma once\n#define BVR_VERSION \"${PROJECT_VERSION}\"\n#define BVR_BUILD_ID \"Origins-release-0.1.6\"\n")
+ "#pragma once\n#define BVR_VERSION \"${PROJECT_VERSION}\"\n#define BVR_BUILD_ID \"${BVR_BUILD_ID}\"\n")
 target_include_directories(batman_origins PRIVATE src "${CMAKE_BINARY_DIR}/generated")
 target_link_libraries(batman_origins PRIVATE minhook imgui openxr_loader
  d3d11 dxgi d3dcompiler dbghelp windowscodecs ole32 bcrypt)
@@ -22,7 +27,9 @@ target_compile_definitions(batman_origins PRIVATE BVR_WITH_OPENXR)
 add_custom_command(TARGET batman_origins POST_BUILD
  COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:batman_origins>/OriginsVR"
  COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/assets/bat-wipe.bin"
- "$<TARGET_FILE_DIR:batman_origins>/OriginsVR/bat-wipe.bin")
+ "$<TARGET_FILE_DIR:batman_origins>/OriginsVR/bat-wipe.bin"
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/assets/quest_prompts.bin"
+ "$<TARGET_FILE_DIR:batman_origins>/OriginsVR/quest_prompts.bin")
 add_library(xinput1_3 SHARED src/proxy.cpp src/proxy.def)
 add_executable(bo_xr_config32 tools/xr_config32.cpp)
 target_link_libraries(bo_xr_config32 PRIVATE openxr_loader)

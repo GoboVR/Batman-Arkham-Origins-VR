@@ -117,8 +117,9 @@ ctest --test-dir build -C Release
 python tools/make_package.py
 ```
 
-The DLSS helper needs NVIDIA's NGX SDK; the bat transition recording is not in this repository (it comes with the
-release). Development notes: `BUILD_PLAN.md`, `RE_NOTES.md`, `FIX_CHANGES.md`.
+The DLSS helper needs NVIDIA's NGX SDK; the bat transition recording and the Quest button-prompt data
+(`assets/quest_prompts.bin`) are game content and not in this repository (they come with the release). Development notes:
+`BUILD_PLAN.md`, `RE_NOTES.md`, `FIX_CHANGES.md`.
 
 ## Credits
 

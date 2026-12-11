@@ -157,6 +157,11 @@ foreach ($d in 'OriginsVR', 'BatmanOriginsDLSS') {
     if (-not (Test-Path $src)) { Fail "files\$d is missing from the download. Unpack the whole zip and run the installer from there." }
     Copy-Item $src $GameDir -Recurse -Force
 }
+# The Quest button prompts are a file of their own inside OriginsVR. A zip that lost it would still install, and the
+# prompts would silently stay on Xbox: refuse it instead (the manifest below lists whatever is really there).
+if (-not (Test-Path -LiteralPath (Join-Path $GameDir 'OriginsVR\quest_prompts.bin'))) {
+    Fail 'OriginsVR\quest_prompts.bin is missing from the download. Unpack the whole zip and run the installer from there.'
+}
 # Left over from development builds: their own uninstaller (refuses the new files) and file list.
 foreach ($old in 'OriginsVR\Uninstall-VR.ps1') { $p = Join-Path $GameDir $old; if (Test-Path $p) { Remove-Item $p -Force } }
 # The launcher checks the installed files against this list before every VR start.

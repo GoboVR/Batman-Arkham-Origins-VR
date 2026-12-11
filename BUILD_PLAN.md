@@ -5,9 +5,10 @@ outside player working on a local copy of the author's repository, not by the au
 the quotes are the player's. Evidence grade is
 **SOURCE only**: the tree was never built from this computer (no build directory, no `re/evidence` receipt, no live log or headset
 verdict was saved with the batch) and #ROG did not answer SSH when this was written. Treat every item as built-and-tested-on-the-Ally
-only if a later receipt says so. Known gaps before a release: `CMakeLists.txt` still says `Origins-release-0.1.6` (a build from this
-tree would claim the old release, so it needs its own id), the installer does not copy or list `OriginsVR\quest_prompts.bin`, and
-`README.md` has no section for these options yet. Source changed: 268 lines in 12 files (input, XR input, scene, first person, menu
+only if a later receipt says so. Packaging was brought up to date on 2026-12-10: the version is 0.1.7 and the build id is
+`Origins-dev-0.1.7` (made from the version plus a stage word, so a development build cannot be taken for a release), and
+`OriginsVR\quest_prompts.bin` is now built, packaged, installed, listed in the manifest and removed on uninstall (see TEXSWAP below).
+Source changed: 268 lines in 12 files (input, XR input, scene, first person, menu
 state, adapter, frame inspector, CMake) plus new `src/game/origins/arms.cpp|.h` and `src/core/gfx/texture_swap.cpp|.h`.
 
 ## ARMS (2026-11, player: "I wish when I moved my hands batman's hands moved") + PALMFLIP, POSECACHE, MENUHOLD, BODYFOLLOW, HIDEHEAD
@@ -97,8 +98,15 @@ chained into `frame_inspector`'s slots instead of a second (refused) hook. Data 
 `BVRTXSW1`: u32 count, then per entry u32 width, u32 height, u32 dxgiFormat, u32 bytes, u64 hash of original mip 0, replacement mip
 0 bytes, char name[32]. Made by `tools/patch_prompts.py` (original `BmGame.upk` + `rects.json` + `quest_glyphs`) into
 `../game-ui/patched/` (outside this repo: game content, not committed). The 32x32 icons and before/after sheets were previewed
-STATIC. **Gap:** `quest_prompts.bin` (262,380 bytes, sha256 `a253548ee3d491a90f35e4cc88efc6939752d81ebfc32359884ec233fd24e5b4`) is
-not copied by the installer and not in the manifest, so without it this feature does nothing.
+STATIC.
+
+**Shipping (2026-12-10)** - it is an owned file of the mod, in four places: CMake copies `assets/quest_prompts.bin` next to the DLL
+(`build/Release/OriginsVR/`); `tools/make_package.py` puts it in the package as `files/OriginsVR/quest_prompts.bin` and refuses a data
+file that is not a `BVRTXSW1` file; `install/Install-BatmanOriginsVR.ps1` refuses a download that lost it and lists every
+`OriginsVR` file in `originsvr_manifest.json` (so `Launch-VR.ps1` hash-checks it before every VR start); the uninstaller removes the
+`OriginsVR` folder. Development installs go through `tools/Install-VR.ps1`, which needs it from the build output. The data file
+stays out of the repository (game content). Its size and hash: 262,380 bytes, sha256
+`a253548ee3d491a90f35e4cc88efc6939752d81ebfc32359884ec233fd24e5b4`.
 
 ## RELEASE 0.1.6 (2026-10-28, JJ: "go ahead with packaging these up for GitHub, updating the release notes, providing me with a
 ## shortened version of the release notes for each of the Discord channels")

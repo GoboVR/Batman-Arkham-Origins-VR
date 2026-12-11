@@ -19,6 +19,7 @@ $sources=[ordered]@{
     'BatmanOriginsDLSS/nvngx_dlss.dll'=(Join-Path $project '../akvr_native/third_party/ngx/bin/nvngx_dlss.dll')
     'OriginsVR/Launch-VR.ps1'=(Join-Path $project 'tools/Launch-VR.ps1')
     'OriginsVR/bat-wipe.bin'=(Join-Path $project 'build/Release/OriginsVR/bat-wipe.bin')
+    'OriginsVR/quest_prompts.bin'=(Join-Path $project 'build/Release/OriginsVR/quest_prompts.bin')
     'OriginsVR/Graphics-Profile.ps1'=(Join-Path $project 'tools/Graphics-Profile.ps1')
     'OriginsVR/Uninstall-VR.ps1'=(Join-Path $project 'tools/Uninstall-VR.ps1')
     'OriginsVR/LICENSE-bioshock-vr.txt'=(Join-Path $project 'LICENSE-bioshock-vr.txt')
@@ -58,6 +59,6 @@ foreach($name in $sources.Keys) {
 }
 . (Join-Path $PSScriptRoot 'Graphics-Profile.ps1')
 Disable-OriginsDepthOfField (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'WB Games/Batman Arkham Origins/GFXSettings.BatmanArkhamOrigins.xml') (Join-Path $GameDir 'SinglePlayer/BMGame/Config/BmEngine.ini') $dataDir
-@{version='0.1.0-O1H';game=$binaryDir;installed=(Get-Date -Format o);files=$records} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $manifestPath -Encoding UTF8
+@{version='Origins-dev-0.1.7';game=$binaryDir;installed=(Get-Date -Format o);files=$records} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $manifestPath -Encoding UTF8
 Copy-Item -LiteralPath $manifestPath -Destination (Join-Path $project 're/evidence/installed-build.json') -Force
 Write-Host "Installed and hash-verified Origins VR build in $binaryDir"

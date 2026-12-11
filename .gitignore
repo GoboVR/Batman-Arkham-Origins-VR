@@ -4,6 +4,8 @@ dist/
 __pycache__/
 # Private captured game animation for JJ's local development install.
 assets/bat-wipe.bin
+# Quest button prompts repainted from the game's own BmGame.upk atlases (game content): release zip only.
+assets/quest_prompts.bin
 
 # Reverse-engineering workspace: game packages, Ghidra projects and backups of game files - never upload
 /re/headless/
