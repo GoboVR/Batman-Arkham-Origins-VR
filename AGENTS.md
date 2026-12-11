@@ -1,6 +1,7 @@
 # Batman Origins VR
 
-Read `../VR_ESSENTIALS.md` and `../SESSION_START.md`, then `ORIGINS_PLAN.md`.
+Read `../VR_ESSENTIALS.md` and `../SESSION_START.md`, then `ORIGINS_PLAN.md`. For the standalone headset route
+(GameNative on a Quest), read `QUEST_STANDALONE.md`; nothing in it is tested in a headset yet.
 Current state: initial VR implementation compiled; read `README.md`,
 `BUILD_PLAN.md` and `RE_NOTES.md`. Native/AFW/DLSS code is in the build;
 deployment receipt is `re/evidence/installed-build.json`. O1B's first VDXR run
