@@ -1,0 +1,1220 @@
+{
+"XBOX360_Prompts_Y_Blink_6": [
+"Substitution_I2E",
+102,
+136,
+134,
+168
+],
+"XBOX360_Prompts_Y_Blink_5": [
+"Substitution_I3",
+34,
+102,
+66,
+134
+],
+"XBOX360_Prompts_Y_Blink_4": [
+"Substitution_I3",
+68,
+204,
+100,
+236
+],
+"XBOX360_Prompts_Y_Blink_3": [
+"Substitution_I4",
+68,
+102,
+100,
+134
+],
+"XBOX360_Prompts_Y_Blink_2": [
+"Substitution_I5",
+34,
+102,
+66,
+134
+],
+"XBOX360_Prompts_Y_Blink_1": [
+"Substitution_I5",
+68,
+102,
+100,
+134
+],
+"XBOX360_Prompts_Y_Blink_0": [
+"Substitution_I5",
+102,
+102,
+134,
+134
+],
+"XBOX360_Prompts_Y": [
+"Substitution_I5",
+136,
+102,
+168,
+134
+],
+"XBOX360_Prompts_X_Blink_6": [
+"Substitution_I5",
+170,
+102,
+202,
+134
+],
+"XBOX360_Prompts_X_Blink_5": [
+"Substitution_I5",
+204,
+102,
+236,
+134
+],
+"XBOX360_Prompts_X_Blink_4": [
+"Substitution_I5",
+0,
+136,
+32,
+168
+],
+"XBOX360_Prompts_X_Blink_3": [
+"Substitution_I5",
+204,
+68,
+236,
+100
+],
+"XBOX360_Prompts_X_Blink_2": [
+"Substitution_I5",
+34,
+136,
+66,
+168
+],
+"XBOX360_Prompts_X_Blink_1": [
+"Substitution_I5",
+102,
+136,
+134,
+168
+],
+"XBOX360_Prompts_X_Blink_0": [
+"Substitution_I5",
+136,
+136,
+168,
+168
+],
+"XBOX360_Prompts_X": [
+"Substitution_I5",
+170,
+136,
+202,
+168
+],
+"XBOX360_Prompts_Start": [
+"Substitution_I5",
+204,
+136,
+236,
+168
+],
+"XBOX360_Prompts_Select": [
+"Substitution_I5",
+0,
+170,
+32,
+202
+],
+"XBOX360_Prompts_RT": [
+"Substitution_I5",
+34,
+170,
+66,
+202
+],
+"XBOX360_Prompts_RB": [
+"Substitution_I5",
+68,
+170,
+100,
+202
+],
+"XBOX360_Prompts_LT": [
+"Substitution_I5",
+102,
+170,
+134,
+202
+],
+"XBOX360_Prompts_LB": [
+"Substitution_I5",
+0,
+102,
+32,
+134
+],
+"XBOX360_Prompts_Dpad_UpDown": [
+"Substitution_I5",
+68,
+136,
+100,
+168
+],
+"XBOX360_Prompts_Dpad_Up": [
+"Substitution_I5",
+136,
+68,
+168,
+100
+],
+"XBOX360_Prompts_Dpad_RightLeft": [
+"Substitution_I5",
+34,
+34,
+66,
+66
+],
+"XBOX360_Prompts_Dpad_Right": [
+"Substitution_I5",
+102,
+68,
+134,
+100
+],
+"XBOX360_Prompts_Dpad_Left": [
+"Substitution_I5",
+0,
+0,
+32,
+32
+],
+"XBOX360_Prompts_Dpad_Down": [
+"Substitution_I5",
+34,
+0,
+66,
+32
+],
+"XBOX360_Prompts_Dpad": [
+"Substitution_I5",
+68,
+0,
+100,
+32
+],
+"XBOX360_Prompts_B_Blink_6": [
+"Substitution_I5",
+102,
+0,
+134,
+32
+],
+"XBOX360_Prompts_B_Blink_5": [
+"Substitution_I5",
+136,
+0,
+168,
+32
+],
+"XBOX360_Prompts_B_Blink_4": [
+"Substitution_I5",
+170,
+0,
+202,
+32
+],
+"XBOX360_Prompts_B_Blink_3": [
+"Substitution_I5",
+204,
+0,
+236,
+32
+],
+"XBOX360_Prompts_B_Blink_2": [
+"Substitution_I3",
+170,
+204,
+202,
+236
+],
+"XBOX360_Prompts_B_Blink_1": [
+"Substitution_I5",
+0,
+34,
+32,
+66
+],
+"XBOX360_Prompts_B_Blink_0": [
+"Substitution_I5",
+68,
+34,
+100,
+66
+],
+"XBOX360_Prompts_B": [
+"Substitution_I5",
+102,
+34,
+134,
+66
+],
+"XBOX360_Prompts_ARC": [
+"Substitution_I5",
+136,
+34,
+168,
+66
+],
+"XBOX360_Prompts_AnalogR": [
+"Substitution_I5",
+170,
+34,
+202,
+66
+],
+"XBOX360_Prompts_AnalogL": [
+"Substitution_I5",
+204,
+34,
+236,
+66
+],
+"XBOX360_Prompts_ALC": [
+"Substitution_I5",
+0,
+68,
+32,
+100
+],
+"XBOX360_Prompts_A_Blink_6": [
+"Substitution_I5",
+34,
+68,
+66,
+100
+],
+"XBOX360_Prompts_A_Blink_5": [
+"Substitution_I5",
+68,
+68,
+100,
+100
+],
+"XBOX360_Prompts_A_Blink_4": [
+"Substitution_I5",
+136,
+170,
+168,
+202
+],
+"XBOX360_Prompts_A_Blink_3": [
+"Substitution_I5",
+170,
+170,
+202,
+202
+],
+"XBOX360_Prompts_A_Blink_2": [
+"Substitution_I2E",
+68,
+0,
+100,
+32
+],
+"XBOX360_Prompts_A_Blink_1": [
+"Substitution_I5",
+0,
+204,
+32,
+236
+],
+"XBOX360_Prompts_A_Blink_0": [
+"Substitution_I2E",
+68,
+68,
+100,
+100
+],
+"XBOX360_Prompts_A": [
+"Substitution_I2E",
+102,
+68,
+134,
+100
+],
+"WINDOWS_Prompts_RMB": [
+"Substitution_I2E",
+136,
+68,
+168,
+100
+],
+"WINDOWS_Prompts_MWheelUp": [
+"Substitution_I2E",
+170,
+68,
+202,
+100
+],
+"WINDOWS_Prompts_MWheel": [
+"Substitution_I2E",
+204,
+68,
+236,
+100
+],
+"WINDOWS_Prompts_MUD": [
+"Substitution_I2E",
+0,
+102,
+32,
+134
+],
+"WINDOWS_Prompts_MTU": [
+"Substitution_I2E",
+34,
+102,
+66,
+134
+],
+"WINDOWS_Prompts_MTD": [
+"Substitution_I2E",
+68,
+102,
+100,
+134
+],
+"WINDOWS_Prompts_Mouse": [
+"Substitution_I2E",
+102,
+102,
+134,
+134
+],
+"WINDOWS_Prompts_MMB": [
+"Substitution_I2E",
+136,
+102,
+168,
+134
+],
+"WINDOWS_Prompts_MLR": [
+"Substitution_I2E",
+170,
+102,
+202,
+134
+],
+"WINDOWS_Prompts_LMB": [
+"Substitution_I2E",
+68,
+136,
+100,
+168
+],
+"WINDOWS_Prompts_KeyArrowsUp": [
+"Substitution_I2E",
+34,
+136,
+66,
+168
+],
+"WINDOWS_Prompts_KeyArrowsRight": [
+"Substitution_I2E",
+0,
+136,
+32,
+168
+],
+"WINDOWS_Prompts_KeyArrowsLeft": [
+"Substitution_I2E",
+204,
+102,
+236,
+134
+],
+"WINDOWS_Prompts_KeyArrowsDown": [
+"Substitution_I2E",
+34,
+68,
+66,
+100
+],
+"WINDOWS_Prompts_KeyArrows": [
+"Substitution_I2E",
+0,
+68,
+32,
+100
+],
+"WIIU_Prompts_ZR": [
+"Substitution_I2E",
+204,
+34,
+236,
+66
+],
+"WIIU_Prompts_ZL": [
+"Substitution_I2E",
+170,
+34,
+202,
+66
+],
+"WIIU_Prompts_Y_Blink_6": [
+"Substitution_I2E",
+136,
+34,
+168,
+66
+],
+"WIIU_Prompts_Y_Blink_5": [
+"Substitution_I5",
+34,
+204,
+66,
+236
+],
+"WIIU_Prompts_Y_Blink_4": [
+"Substitution_I5",
+68,
+204,
+100,
+236
+],
+"WIIU_Prompts_Y_Blink_3": [
+"Substitution_I5",
+102,
+204,
+134,
+236
+],
+"WIIU_Prompts_Y_Blink_2": [
+"Substitution_I5",
+136,
+204,
+168,
+236
+],
+"WIIU_Prompts_Y_Blink_1": [
+"Substitution_I5",
+170,
+204,
+202,
+236
+],
+"WIIU_Prompts_Y_Blink_0": [
+"Substitution_I5",
+204,
+204,
+236,
+236
+],
+"WIIU_Prompts_Y": [
+"Substitution_I2E",
+0,
+0,
+32,
+32
+],
+"WIIU_Prompts_X_Blink_6": [
+"Substitution_I5",
+204,
+170,
+236,
+202
+],
+"WIIU_Prompts_X_Blink_5": [
+"Substitution_I2E",
+34,
+0,
+66,
+32
+],
+"WIIU_Prompts_X_Blink_4": [
+"Substitution_I2E",
+102,
+0,
+134,
+32
+],
+"WIIU_Prompts_X_Blink_3": [
+"Substitution_I2E",
+136,
+0,
+168,
+32
+],
+"WIIU_Prompts_X_Blink_2": [
+"Substitution_I2E",
+170,
+0,
+202,
+32
+],
+"WIIU_Prompts_X_Blink_1": [
+"Substitution_I2E",
+204,
+0,
+236,
+32
+],
+"WIIU_Prompts_X_Blink_0": [
+"Substitution_I2E",
+0,
+34,
+32,
+66
+],
+"WIIU_Prompts_X": [
+"Substitution_I2E",
+34,
+34,
+66,
+66
+],
+"WIIU_Prompts_Sync": [
+"Substitution_I4",
+0,
+0,
+128,
+32
+],
+"WIIU_Prompts_Start": [
+"Substitution_I2E",
+68,
+34,
+100,
+66
+],
+"WIIU_Prompts_Select": [
+"Substitution_I2E",
+102,
+34,
+134,
+66
+],
+"WIIU_Prompts_RSP": [
+"Substitution_I3",
+204,
+204,
+236,
+236
+],
+"WIIU_Prompts_RS": [
+"Substitution_I5",
+170,
+68,
+202,
+100
+],
+"WIIU_Prompts_RB": [
+"Substitution_I4",
+66,
+68,
+130,
+100
+],
+"WIIU_Prompts_Power": [
+"Substitution_I3",
+136,
+204,
+168,
+236
+],
+"WIIU_Prompts_LSP": [
+"Substitution_I3",
+102,
+204,
+134,
+236
+],
+"WIIU_Prompts_LS": [
+"Substitution_I4",
+34,
+170,
+66,
+202
+],
+"WIIU_Prompts_LBplusRB": [
+"Substitution_I4",
+0,
+68,
+64,
+100
+],
+"WIIU_Prompts_LB": [
+"Substitution_I4",
+132,
+34,
+196,
+66
+],
+"WIIU_Prompts_Home": [
+"Substitution_I4",
+68,
+170,
+100,
+202
+],
+"WIIU_Prompts_DPad_UpDown": [
+"Substitution_I4",
+102,
+170,
+134,
+202
+],
+"WIIU_Prompts_DPad_Up": [
+"Substitution_I4",
+136,
+170,
+168,
+202
+],
+"WIIU_Prompts_DPad_RightLeft": [
+"Substitution_I4",
+170,
+170,
+202,
+202
+],
+"WIIU_Prompts_DPad_Right": [
+"Substitution_I4",
+204,
+170,
+236,
+202
+],
+"WIIU_Prompts_DPad_Left": [
+"Substitution_I4",
+0,
+204,
+32,
+236
+],
+"WIIU_Prompts_DPad_Down": [
+"Substitution_I4",
+204,
+136,
+236,
+168
+],
+"WIIU_Prompts_DPad": [
+"Substitution_I4",
+34,
+204,
+66,
+236
+],
+"WIIU_Prompts_B_Blink_6": [
+"Substitution_I4",
+102,
+204,
+134,
+236
+],
+"WIIU_Prompts_B_Blink_5": [
+"Substitution_I4",
+136,
+204,
+168,
+236
+],
+"WIIU_Prompts_B_Blink_4": [
+"Substitution_I4",
+170,
+204,
+202,
+236
+],
+"WIIU_Prompts_B_Blink_3": [
+"Substitution_I4",
+204,
+204,
+236,
+236
+],
+"WIIU_Prompts_B_Blink_2": [
+"Substitution_I3",
+0,
+0,
+32,
+32
+],
+"WIIU_Prompts_B_Blink_1": [
+"Substitution_I3",
+34,
+0,
+66,
+32
+],
+"WIIU_Prompts_B_Blink_0": [
+"Substitution_I3",
+68,
+0,
+100,
+32
+],
+"WIIU_Prompts_B": [
+"Substitution_I4",
+170,
+136,
+202,
+168
+],
+"WIIU_Prompts_A_Blink_6": [
+"Substitution_I4",
+0,
+170,
+32,
+202
+],
+"WIIU_Prompts_A_Blink_5": [
+"Substitution_I4",
+68,
+204,
+100,
+236
+],
+"WIIU_Prompts_A_Blink_4": [
+"Substitution_I4",
+136,
+102,
+168,
+134
+],
+"WIIU_Prompts_A_Blink_3": [
+"Substitution_I4",
+136,
+136,
+168,
+168
+],
+"WIIU_Prompts_A_Blink_2": [
+"Substitution_I4",
+34,
+102,
+66,
+134
+],
+"WIIU_Prompts_A_Blink_1": [
+"Substitution_I4",
+198,
+34,
+230,
+66
+],
+"WIIU_Prompts_A_Blink_0": [
+"Substitution_I4",
+132,
+68,
+164,
+100
+],
+"WIIU_Prompts_A": [
+"Substitution_I4",
+166,
+68,
+198,
+100
+],
+"To": [
+"Substitution_I4",
+230,
+0,
+246,
+32
+],
+"Then": [
+"Substitution_I4",
+238,
+102,
+254,
+134
+],
+"SHARED_Symbol_Error": [
+"Substitution_I4",
+200,
+68,
+232,
+100
+],
+"SHARED_Symbol_Debug": [
+"Substitution_I4",
+0,
+102,
+32,
+134
+],
+"SHARED_Prompts_PLUS": [
+"Substitution_I4",
+196,
+0,
+228,
+32
+],
+"PS3_Prompts_Triangle_Blink_6": [
+"Substitution_I4",
+102,
+102,
+134,
+134
+],
+"PS3_Prompts_Triangle_Blink_5": [
+"Substitution_I4",
+170,
+102,
+202,
+134
+],
+"PS3_Prompts_Triangle_Blink_4": [
+"Substitution_I4",
+204,
+102,
+236,
+134
+],
+"PS3_Prompts_Triangle_Blink_3": [
+"Substitution_I4",
+0,
+136,
+32,
+168
+],
+"PS3_Prompts_Triangle_Blink_2": [
+"Substitution_I4",
+34,
+136,
+66,
+168
+],
+"PS3_Prompts_Triangle_Blink_1": [
+"Substitution_I4",
+68,
+136,
+100,
+168
+],
+"PS3_Prompts_Triangle_Blink_0": [
+"Substitution_I4",
+102,
+136,
+134,
+168
+],
+"PS3_Prompts_Triangle": [
+"Substitution_I3",
+102,
+0,
+134,
+32
+],
+"PS3_Prompts_Start": [
+"Substitution_I4",
+0,
+34,
+64,
+66
+],
+"PS3_Prompts_Square_Blink_6": [
+"Substitution_I3",
+136,
+102,
+168,
+134
+],
+"PS3_Prompts_Square_Blink_5": [
+"Substitution_I3",
+136,
+0,
+168,
+32
+],
+"PS3_Prompts_Square_Blink_4": [
+"Substitution_I3",
+204,
+0,
+236,
+32
+],
+"PS3_Prompts_Square_Blink_3": [
+"Substitution_I3",
+0,
+136,
+32,
+168
+],
+"PS3_Prompts_Square_Blink_2": [
+"Substitution_I3",
+34,
+136,
+66,
+168
+],
+"PS3_Prompts_Square_Blink_1": [
+"Substitution_I3",
+68,
+136,
+100,
+168
+],
+"PS3_Prompts_Square_Blink_0": [
+"Substitution_I3",
+102,
+136,
+134,
+168
+],
+"PS3_Prompts_Square": [
+"Substitution_I3",
+136,
+136,
+168,
+168
+],
+"PS3_Prompts_Select": [
+"Substitution_I4",
+130,
+0,
+194,
+32
+],
+"PS3_Prompts_R3": [
+"Substitution_I3",
+170,
+136,
+202,
+168
+],
+"PS3_Prompts_R2": [
+"Substitution_I3",
+204,
+136,
+236,
+168
+],
+"PS3_Prompts_R1": [
+"Substitution_I3",
+170,
+102,
+202,
+134
+],
+"PS3_Prompts_L3": [
+"Substitution_I3",
+0,
+170,
+32,
+202
+],
+"PS3_Prompts_L2": [
+"Substitution_I3",
+68,
+170,
+100,
+202
+],
+"PS3_Prompts_L1": [
+"Substitution_I3",
+102,
+170,
+134,
+202
+],
+"PS3_Prompts_Dpad_UpDown": [
+"Substitution_I3",
+136,
+170,
+168,
+202
+],
+"PS3_Prompts_Dpad_Up": [
+"Substitution_I3",
+170,
+170,
+202,
+202
+],
+"PS3_Prompts_Dpad_RightLeft": [
+"Substitution_I3",
+204,
+170,
+236,
+202
+],
+"PS3_Prompts_Dpad_Right": [
+"Substitution_I3",
+0,
+204,
+32,
+236
+],
+"PS3_Prompts_Dpad_Left": [
+"Substitution_I3",
+34,
+204,
+66,
+236
+],
+"PS3_Prompts_Dpad_Down": [
+"Substitution_I3",
+204,
+102,
+236,
+134
+],
+"PS3_Prompts_Dpad": [
+"Substitution_I3",
+34,
+170,
+66,
+202
+],
+"PS3_Prompts_Cross_Blink_6": [
+"Substitution_I3",
+102,
+102,
+134,
+134
+],
+"PS3_Prompts_Cross_Blink_5": [
+"Substitution_I3",
+34,
+68,
+66,
+100
+],
+"PS3_Prompts_Cross_Blink_4": [
+"Substitution_I3",
+68,
+102,
+100,
+134
+],
+"PS3_Prompts_Cross_Blink_3": [
+"Substitution_I3",
+0,
+34,
+32,
+66
+],
+"PS3_Prompts_Cross_Blink_2": [
+"Substitution_I3",
+34,
+34,
+66,
+66
+],
+"PS3_Prompts_Cross_Blink_1": [
+"Substitution_I3",
+68,
+34,
+100,
+66
+],
+"PS3_Prompts_Cross_Blink_0": [
+"Substitution_I3",
+102,
+34,
+134,
+66
+],
+"PS3_Prompts_Cross": [
+"Substitution_I3",
+136,
+34,
+168,
+66
+],
+"PS3_Prompts_Controller": [
+"Substitution_I4",
+66,
+34,
+130,
+66
+],
+"PS3_Prompts_Circle_Blink_6": [
+"Substitution_I3",
+170,
+34,
+202,
+66
+],
+"PS3_Prompts_Circle_Blink_5": [
+"Substitution_I3",
+204,
+34,
+236,
+66
+],
+"PS3_Prompts_Circle_Blink_4": [
+"Substitution_I3",
+170,
+0,
+202,
+32
+],
+"PS3_Prompts_Circle_Blink_3": [
+"Substitution_I3",
+0,
+68,
+32,
+100
+],
+"PS3_Prompts_Circle_Blink_2": [
+"Substitution_I3",
+68,
+68,
+100,
+100
+],
+"PS3_Prompts_Circle_Blink_1": [
+"Substitution_I3",
+102,
+68,
+134,
+100
+],
+"PS3_Prompts_Circle_Blink_0": [
+"Substitution_I3",
+136,
+68,
+168,
+100
+],
+"PS3_Prompts_Circle": [
+"Substitution_I3",
+170,
+68,
+202,
+100
+],
+"PS3_Prompts_AnalogR": [
+"Substitution_I3",
+204,
+68,
+236,
+100
+],
+"PS3_Prompts_AnalogL": [
+"Substitution_I3",
+0,
+102,
+32,
+134
+],
+"Or": [
+"Substitution_I4",
+232,
+34,
+248,
+66
+],
+"And": [
+"Substitution_I4",
+234,
+68,
+250,
+100
+]
+}

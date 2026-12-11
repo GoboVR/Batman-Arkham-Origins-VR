@@ -108,6 +108,12 @@ file that is not a `BVRTXSW1` file; `install/Install-BatmanOriginsVR.ps1` refuse
 stays out of the repository (game content). Its size and hash: 262,380 bytes, sha256
 `a253548ee3d491a90f35e4cc88efc6939752d81ebfc32359884ec233fd24e5b4`.
 
+The generator is now in the repository too (`tools/prompts/`: `patch_prompts.py`, `quest_glyphs.py`, `upk.py`, `tex.py`, `dxt5.py`,
+`lzo1x.py`, `rects.json`), so the data file can be rebuilt from a player's own `BmGame.upk` instead of only existing here. Checked
+2026-12-10 with those files: the four entries name the four `Substitution_I*` atlases of the game package, and all four stored
+hashes equal the FNV-1a-64 of that package's original mip (`4/4`, no trailing bytes). The icon drawing itself
+(`quest_glyphs.py`, needs numpy) was not re-run here - the venv copied from the laptop has no usable numpy on this machine.
+
 ## RELEASE 0.1.6 (2026-10-28, JJ: "go ahead with packaging these up for GitHub, updating the release notes, providing me with a
 ## shortened version of the release notes for each of the Discord channels")
 SCREENMARK test code removed (its job is done: it named the scanner material). Version 0.1.6 (CMake + make_package), build id

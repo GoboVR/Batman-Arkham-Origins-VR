@@ -121,6 +121,15 @@ The DLSS helper needs NVIDIA's NGX SDK; the bat transition recording and the Que
 (`assets/quest_prompts.bin`) are game content and not in this repository (they come with the release). Development notes:
 `BUILD_PLAN.md`, `RE_NOTES.md`, `FIX_CHANGES.md`.
 
+The Quest button prompts can be rebuilt from your own copy of the game (Python 3 with numpy, pillow and python-lzo):
+
+```
+python tools/prompts/patch_prompts.py "<game>\SinglePlayer\BMGame\CookedPCConsole\BmGame.upk" out/BmGame.upk tools/prompts/rects.json out/preview.png
+```
+
+It writes `out/quest_prompts.bin` (put it at `assets/quest_prompts.bin`), a before/after sheet of every icon, and a
+patched `BmGame.upk` that is only for looking at the icons: the game refuses a modified package.
+
 ## Credits
 
 Built on [bioshock-vr](https://github.com/mohamad-balouza/bioshock-vr) (MIT), MinHook, Dear ImGui and the OpenXR SDK.
