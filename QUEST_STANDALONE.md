@@ -32,8 +32,10 @@ own OpenXR session has something to talk to.
 
 ## Ways to make it one click, cheapest first
 
-1. **Mod profile, no fork.** The player installs Origins in GameNative, then imports the mod's files once
-   (`Import Files`, or a mod profile). It survives app updates, but the player does the steps.
+1. **Mod pack, no fork (the chosen route).** GameNative has a mod list per game: it imports a `.zip`, copies the
+   files into the game folder when the mod is on, and removes them when it is off. `tools/make-mod-pack.py` builds that
+   zip and `quest/gamenative/mod-pack/README.md` has the steps, including the one `WINEDLLOVERRIDES` entry Wine may
+   need for the proxy DLL. Nothing of theirs changes, nothing needs accepting, and the player can switch VR on and off.
 2. **Upstream game fix (small pull request).** `GameFixesRegistry` is keyed by game source and id, and one of
    its fix types copies DLLs into a folder before launch. A fix for Arkham Origins (Steam 209000) would put
    the mod's DLLs in `SinglePlayer\Binaries\Win32` on every launch, so the mod installs itself and improves
@@ -52,7 +54,10 @@ None of these bundle the game. The Steam login and download stay the player's ow
   checks the game exe, copies the mod's files, skips the DLSS helper, writes `originsvr_manifest.json`, and
   puts the Quest profile in place when the data folder has no settings.
 - `tools/prompts/`: the recipe for the Quest prompts, so the data file can be rebuilt.
-- `quest/gamenative/`: the game fix for GameNative itself (`STEAM_209000.kt`) and its pull request description
+- `quest/gamenative/mod-pack/` and `tools/make-mod-pack.py`: the pack GameNative imports as a mod, and the script
+  that builds it. Tested on a test tree: the zip carries the four files under
+  `SinglePlayer/Binaries/Win32/`, and a wrong proxy or a missing transition recording is refused.
+- `quest/gamenative/fix-upstream/`: the alternative, a game fix (`STEAM_209000.kt`) with its pull request text
   (`PR.md`). It compiles (kotlinc 2.5.0, against GameNative's real `GameFix.kt`) and its logic passed ten checks on a
   fake tree, but it has not run in the Gradle project or on a headset. It applies in XR builds only.
 

@@ -1,5 +1,8 @@
 # GameNative pull request: Batman Origins VR on Steam 209000
 
+> This is the alternative to the mod pack (`../mod-pack/`). The mod pack needs no pull request and is the one to try
+> first; this fix makes the install automatic on every launch and ships with GameNative releases.
+
 Two files: `app/src/main/java/app/gamenative/gamefixes/STEAM_209000.kt` (new) and one line in
 `GameFixesRegistry.kt`. No other code changes.
 
